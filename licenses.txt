@@ -1,0 +1,11 @@
+WASEEM STUDIO - third-party components
+
+Robust Video Matting (rvm_mobilenetv3) - GPL-3.0 - github.com/PeterL1n/RobustVideoMatting
+Whisper base - MIT - OpenAI
+MediaPipe Tasks Vision and Face Landmarker - Apache-2.0 - Google
+ONNX Runtime Web - MIT - Microsoft
+Mediabunny and its AAC encoder - MPL-2.0 (the AAC encoder is built from FFmpeg, LGPL-2.1)
+RNNoise - BSD-3-Clause - Xiph.Org / Mozilla; WebAssembly build by Shiguredo, Apache-2.0
+Thmanyah typeface - Thmanyah, used under its own licence as an embedded part of this application. It may not be extracted or redistributed.
+
+Virtual studios: original 3D scenes made for this application.
