@@ -18,7 +18,7 @@ export const DEFAULT_BRAND: Settings['brand'] = {
 };
 /** بداية اليوم بتوقيت الرياض. */
 const riyadhDay = (t: number) => Math.floor((t + 3 * HOUR) / DAY) * DAY - 3 * HOUR;
-export interface Options { adminUser?: string; adminHash?: string; adminPassword?: string; preview?: boolean; demoTables?: number; onAdminCreated?: (u: string, p: string) => void }
+export interface Options { adminUser?: string; adminHash?: string; adminPassword?: string; preview?: boolean; demoTables?: number; demoToken?: (branchId: string, n: number) => string; onAdminCreated?: (u: string, p: string) => void }
 
 export class Platform {
   settings!: Settings;
@@ -43,9 +43,9 @@ export class Platform {
     }
     const fill = (m: Map<string, any>, rows: any[]) => rows.forEach((r) => m.set(r.id, r));
     fill(this.admins, ad); fill(this.branches, br); fill(this.tables, ta); fill(this.visits, vi); fill(this.players, pl); fill(this.rooms, ro); fill(this.reports, re); fill(this.bans, ba); fill(this.tournaments, to); this.matches = ma;
-    if (!this.branches.size) for (const [id, name] of [['buraydah', 'بريدة'], ['unayzah', 'عنيزة']] as const) {
-      this.save('branches', this.branches, { id, name, active: true, menuUrl: 'https://fakhermix.menus-sa.com/ar', presence: 'code', ips: [] } satisfies Branch);
-      for (let i = 1; i <= (this.opt.demoTables ?? 4); i++) { const t: Table = { id: randomId(8), branchId: id, name: `طاولة ${i}`, token: randomId(14), active: true }; this.save('tables', this.tables, t); }
+    if (!this.branches.size) for (const [id, name, menu] of [['buraydah', 'بريدة', 'fakhermix'], ['unayzah', 'عنيزة', 'fakhermix2']] as const) {
+      this.save('branches', this.branches, { id, name, active: true, menuUrl: `https://${menu}.menus-sa.com/ar`, presence: 'code', ips: [] } satisfies Branch);
+      for (let i = 1; i <= (this.opt.demoTables ?? 4); i++) { const t: Table = { id: randomId(8), branchId: id, name: `طاولة ${i}`, token: this.opt.demoToken?.(id, i) ?? randomId(14), active: true }; this.save('tables', this.tables, t); }
     }
     if (!this.admins.size) {
       const pw = this.opt.adminPassword ?? randomId(14), username = this.opt.adminUser ?? 'manager';

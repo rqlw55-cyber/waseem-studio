@@ -16,7 +16,7 @@ class SqlStore implements Store {
 }
 export class Room extends DurableObject<Env> {
   private app: Platform; private live = 0; private timer: ReturnType<typeof setInterval> | null = null;
-  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.app = new Platform(new SqlStore(ctx.storage.sql), { adminUser: ADMIN_USER, adminHash: ADMIN_HASH, preview: true, demoTables: 6 }); void ctx.blockConcurrencyWhile(() => this.app.init()); }
+  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.app = new Platform(new SqlStore(ctx.storage.sql), { adminUser: ADMIN_USER, adminHash: ADMIN_HASH, preview: true, demoTables: 6, demoToken: (b, n) => `pv${b.slice(0, 3)}${n}k7m4x9` /* ثابت حتى تبقى بطاقات QR التجريبية صالحة. ليس سرًا: الدخول يحتاج كود الزيارة */ }); void ctx.blockConcurrencyWhile(() => this.app.init()); }
   /** الساعة تدور فقط وفيه متصلون، فلا استهلاك والمقهى مغلق. */
   private clock() { if (this.live && !this.timer) this.timer = setInterval(() => this.app.tick(), 150); if (!this.live && this.timer) { clearInterval(this.timer); this.timer = null; this.ctx.waitUntil(this.app.flush()); } }
   override async fetch(req: Request): Promise<Response> {

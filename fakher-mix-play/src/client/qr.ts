@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { transport } from './net';
 import type { Brand } from '../server/model';
 /** بطاقة الطاولة المطبوعة (A6 بدقة 300 نقطة). الرمز داكن على فاتح مع هامش هادئ ليُقرأ في إضاءة المقهى. */
 const W = 1240, H = 1748;
@@ -12,7 +13,7 @@ export async function qrCard(brand: Brand, branch: string, table: string, token:
   g.fillStyle = '#fffaf2'; g.beginPath(); g.roundRect(170, 460, 900, 900, 70); g.fill(); const q = document.createElement('canvas'); await QRCode.toCanvas(q, `${location.origin}/?t=${token}`, { errorCorrectionLevel: 'M', margin: 0, width: 740, color: { dark: '#1f1209', light: '#fffaf2' } }); g.drawImage(q, 250, 540, 740, 740);
   g.fillStyle = C.accent; g.font = disp(130); g.fillText(table, W / 2, 1465); g.fillStyle = C.ink; g.font = ui(46); g.fillText(`فرع ${branch}. اطلب كود الزيارة من الموظف`, W / 2, 1590); return c;
 }
-export const save = (b: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+export const save = (b: Blob, name: string) => { if (transport.save) return transport.save(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 export const png = async (c: HTMLCanvasElement, name: string) => save(await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png')), name);
 /** PDF صغير بلا مكتبة: صفحة A6 لكل بطاقة، والبطاقة صورة JPEG مضمّنة. */
 export async function pdf(cards: HTMLCanvasElement[], name: string) {

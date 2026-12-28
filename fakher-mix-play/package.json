@@ -15,7 +15,8 @@
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "art": "node scripts/render-art.mjs",
-    "hash": "tsx scripts/hash.ts"
+    "hash": "tsx scripts/hash.ts",
+    "build:solo": "vite build --config vite.solo.ts"
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "^6.0.1",

@@ -25,14 +25,22 @@ export function useApp<T>(f: (s: State) => T): T { return useSyncExternalStore((
 let tid = 0;
 export function toast(msg: string, bad = false) { const id = ++tid; set({ toast: { id, msg, bad } }); setTimeout(() => { if (st.toast?.id === id) set({ toast: null }); }, 3200); }
 export function device() { let d = ls.get('fmp.device'); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('fmp.device', d); } return d; }
+/** طبقة النقل. تستبدلها المعاينة على جهاز واحد (deploy/solo) بمنصة تعمل داخل المتصفح. */
+export const transport = {
+  fetch: async (path: string, method: string, body: unknown, auth: string): Promise<{ ok: boolean; status: number; body: any }> => {
+    const r = await fetch(path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({ error: 'الاتصال ضعيف، حاول مرة ثانية' })) };
+  },
+  open: (): WebSocket => new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`),
+  save: null as null | (() => void),
+};
 export async function api<T = any>(path: string, body?: unknown, auth = ''): Promise<T> {
-  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({ error: 'الاتصال ضعيف، حاول مرة ثانية' })); if (!r.ok) throw Object.assign(new Error(j.error ?? 'خطأ'), { code: j.code, status: r.status }); return j;
+  const r = await transport.fetch(path, body ? 'POST' : 'GET', body, auth); if (!r.ok) throw Object.assign(new Error(r.body.error ?? 'خطأ'), { code: r.body.code, status: r.status }); return r.body;
 }
 let ws: WebSocket | null = null, tries = 0, timer = 0, beat = 0;
 export function connect() {
   clearTimeout(timer); if (!st.token) return; if (ws && ws.readyState <= 1) return;
-  const s = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); ws = s;
+  const s = transport.open(); ws = s;
   s.onopen = () => { tries = 0; s.send(JSON.stringify({ t: 'hello', token: st.token })); clearInterval(beat); beat = window.setInterval(() => send({ t: 'ping', at: Date.now() }), 25_000); };
   s.onmessage = (e) => on(JSON.parse(e.data));
   s.onclose = () => { if (ws !== s) return; ws = null; clearInterval(beat); if (!st.token) return; set({ link: st.me ? 'lost' : 'off' }); timer = window.setTimeout(connect, Math.min(6000, 400 * 1.7 ** tries++)); };

@@ -1,0 +1,2 @@
+.solo{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--ground);font-size:12.5px;font-weight:600;line-height:28px;height:calc(28px + var(--st));padding:var(--st) 12px 0;display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.solo a{color:inherit;text-decoration:underline}.solo~.ribbon{display:none}.solo~.room{height:calc(100dvh - 28px - var(--st))!important;padding-top:0}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, connect, device, getState, ls, send, set, signIn, signOut, toast, useApp, type Msg, type Tour } from './net';
+import { api, connect, device, getState, ls, send, set, signIn, signOut, toast, transport, useApp, type Msg, type Tour } from './net';
 import { META, countLabel } from './meta';
 import { Art, Avatar, Btn, Icon, Logo, Seg, Sheet, useNow } from './ui';
 import { isMuted, setMuted, sfx } from './sound';
@@ -35,7 +35,7 @@ function Welcome({ scanned }: { scanned: string }) {
   const [nick, setNick] = useState(ls.get('fmp.nick')), [av, setAv] = useState(() => { const v = ls.get('fmp.av'); return v ? +v : Math.floor(Math.random() * 12); }), [code, setCode] = useState(new URLSearchParams(location.search).get('c') ?? ''), [busy, setBusy] = useState(false);
   useEffect(() => { if (tok) { setErr(''); api(`/api/t/${encodeURIComponent(tok)}`).then(setInfo, (e) => { setErr(e.message); setTok(''); }); } }, [tok]);
   useEffect(() => { if (preview) api('/api/demo').then(setDemo, () => {}); }, [preview, tok]);
-  const join = async () => { setBusy(true); setErr(''); try { const r = await api('/api/join', { token: tok, code, nick, avatar: av, device: device() }); ls.set('fmp.nick', nick); ls.set('fmp.av', String(av)); history.replaceState(null, '', '/'); signIn(r.token); } catch (e: any) { setErr(e.message); } setBusy(false); };
+  const join = async () => { setBusy(true); setErr(''); try { const r = await api('/api/join', { token: tok, code, nick, avatar: av, device: device() }); ls.set('fmp.nick', nick); ls.set('fmp.av', String(av)); history.replaceState(null, '', location.pathname); signIn(r.token); } catch (e: any) { setErr(e.message); } setBusy(false); };
   const hint = demo?.branches.flatMap((b: any) => b.tables).find((t: any) => t.token === tok)?.code;
   return <main className="welcome"><header><Logo big /><h1>{brand.welcome}</h1></header>
     {ended && <p className="notice">{ended}</p>}
@@ -49,7 +49,7 @@ function Welcome({ scanned }: { scanned: string }) {
       <Btn type="submit" disabled={busy || nick.trim().length < 2 || code.length < 5} className="wide">{busy ? 'لحظة...' : 'ادخل الصالة'}</Btn>
       <p className="fine">ما نطلب رقمك ولا بريدك. اسمك المستعار يظهر للاعبين في فرعك فقط.</p></form>
     : <section className="scan">{err && <p className="err" role="alert">{err}</p>}{!tok && <><p>امسح رمز الـQR على طاولتك بكاميرا جوالك، والصالة تنفتح لك على طول.</p>
-      {preview && demo && <div className="demo"><h2>جرّب بدون مسح</h2><p>اختر طاولة تجريبية، وافتح طاولة ثانية من جهاز آخر لتلعبوا مع بعض.</p>{demo.branches.map((b: any) => <div key={b.id}><h3>فرع {b.name}</h3><div className="chips">{b.tables.map((t: any) => <button key={t.token} onClick={() => { sfx.tap(); setTok(t.token); }}>{t.name}</button>)}</div></div>)}</div>}</>}</section>}
+      {preview && demo && <div className="demo"><h2>جرّب بدون مسح</h2><p>{transport.save ? 'اختر طاولة تجريبية وادخل الصالة بضغطة.' : 'اختر طاولة تجريبية، وافتح طاولة ثانية من جهاز آخر لتلعبوا مع بعض.'}</p>{demo.branches.map((b: any) => <div key={b.id}><h3>فرع {b.name}</h3><div className="chips">{b.tables.map((t: any) => <button key={t.token} onClick={() => { sfx.tap(); setTok(t.token); }}>{t.name}</button>)}</div></div>)}</div>}</>}</section>}
     <span className="frieze" /></main>;
 }
 

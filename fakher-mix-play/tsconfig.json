@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true,
     "types": ["node", "vite/client"], "isolatedModules": true, "allowImportingTsExtensions": true
   },
-  "include": ["src", "tests", "e2e", "*.ts"]
+  "include": ["src", "tests", "deploy/solo", "*.ts"]
 }
