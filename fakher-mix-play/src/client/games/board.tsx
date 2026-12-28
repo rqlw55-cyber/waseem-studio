@@ -26,7 +26,8 @@ export function Ludo({ st, seat, my, act }: P) {
 }
 
 /* ───── جاكارو ───── */
-const RIM: [number, number][] = (() => { const f = (a: number) => { const c = Math.cos(a), s = Math.sin(a), n = 2 / 4.2; return [Math.sign(c) * Math.abs(c) ** n * 44, Math.sign(s) * Math.abs(s) ** n * 44] as [number, number]; }, N = 4000, ps = Array.from({ length: N + 1 }, (_, i) => f(Math.PI / 2 + (i / N) * Math.PI * 2)), d = [0]; for (let i = 1; i <= N; i++) d.push(d[i - 1]! + Math.hypot(ps[i]![0] - ps[i - 1]![0], ps[i]![1] - ps[i - 1]![1])); const out: [number, number][] = []; let j = 0; for (let k = 0; k < TRACK; k++) { const t = (k / TRACK) * d[N]!; while (d[j]! < t) j++; out.push(ps[j]!); } return out; })();
+/** 76 حفرة بمسافات متساوية على مستطيل مدوّر، تبدأ من منتصف الأسفل باتجاه عقارب الساعة. */
+const RIM: [number, number][] = (() => { const h = 44, r = 19, q = (Math.PI * r) / 2, l = 2 * (h - r), total = 4 * (l + q); return Array.from({ length: TRACK }, (_, k) => { let d = (k / TRACK) * total + l / 2, side = 0; while (d >= l + q) { d -= l + q; side++; } const a = d < l ? 0 : (d - l) / r, x = d < l ? h - r - d : -(h - r) - Math.sin(a) * r, y = d < l ? h : h - r + Math.cos(a) * r, t = (side % 4) * (Math.PI / 2), c = Math.round(Math.cos(t)), n = Math.round(Math.sin(t)); return [x * c - y * n, x * n + y * c] as [number, number]; }); })();
 const jkLab = (o: any) => o.k === 'out' ? 'إخراج بلية' : o.k === 'fwd' ? `${o.n} للأمام` : o.k === 'back' ? '4 للخلف' : o.k === 'five' ? '5 للأمام' : o.k === 'swap' ? 'تبديل' : o.k === 'split' ? `${o.n} + ${o.n2}` : o.k === 'burn' ? 'حرق ورقة على اللي بعدك' : 'ارمِ الورقة';
 const CARD_TIP: Record<string, string> = { A: 'تخرج بلية أو تمشي 1 أو 11', K: 'تخرج بلية أو تمشي 13 وتكنس', Q: 'تمشي 12', J: 'تمشي 11 أو تبدّل', T: 'تمشي 10 أو تحرق ورقة', 7: 'تمشي 7 أو تنقسم على بليتين', 5: 'تحرّك أي بلية 5', 4: 'ترجع 4 للخلف' };
 export function Jackaroo({ st, seat, my, act, r }: P) {
