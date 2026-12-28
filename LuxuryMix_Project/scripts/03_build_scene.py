@@ -113,7 +113,7 @@ def landing(z,ground):
     z.box(-3.775,-2.64,1.96,2.076,2.10,2.27,'steel')
     for a in (DX0-.045,DX1+.041):z.box(a,a+.004,2.07,2.078,0,2.145,'steel_d')
     z.box(DX0-.045,DX1+.045,2.07,2.079,2.141,2.145,'steel_d')
-    z.box(DX0,DX1,1.86,2.075,-.02,.004,'steel');[z.box(DX0,DX1,y,y+.006,.004,.006,'black') for y in (1.90,1.955,2.0,2.03)]
+    z.box(DX0,DX1,1.905,2.075,-.02,.004,'steel');[z.box(DX0,DX1,y,y+.006,.004,.006,'black') for y in (1.955,2.0,2.03)]
     for x in ((-3.98,) if ground else ()):z.box(x-.004,x+.004,2.05,2.053,.09,ZT,'black')
     z.box(-3.78,-3.774,2.05,2.053,.09,ZT,'black');z.box(-3.775,-2.64,2.05,2.053,2.27,2.276,'black');z.box(-2.386,-2.38,2.05,2.056,.09,ZT,'black')
     for a,b in ((-4.45,-3.775),(-2.64,-2.38)):z.box(a,b,2.05,2.06,0,.09,'skirt')
@@ -165,7 +165,7 @@ z.build()
 # ================= CABIN =================
 DR=empty('ELEVATOR_DRIVE',(0,0,0),'CABIN');c=Z('CAB_interior','CABIN')
 X0,X1,Y0,Y1=-4.02,-2.70,.56,1.80;CH=2.25
-c.face([(X0,Y0,0),(X1,Y0,0),(X1,Y1+.12,0),(X0,Y1+.12,0)],'tile');c.face([(X0,Y1+.03,CH),(X1,Y1+.03,CH),(X1,Y0,CH),(X0,Y0,CH)],'cabceil')
+c.face([(X0,Y0,0),(X1,Y0,0),(X1,Y1+.10,0),(X0,Y1+.10,0)],'tile');c.face([(X0,Y1+.03,CH),(X1,Y1+.03,CH),(X1,Y0,CH),(X0,Y0,CH)],'cabceil')
 c.box(X0-.04,X0,Y0,Y1+.04,0,CH,'steel','-x+z-z');c.box(X1,X1+.04,Y0,Y1+.04,0,CH,'steel','+x+z-z');c.box(X0,X1,Y0-.04,Y0,0,CH,'steel','-y+z-z')
 c.box(-3.76,-2.96,Y0,Y0+.012,.01,CH-.01,'glass');seams(c,'x',X0,1,(1.05,1.45),0,CH);seams(c,'x',X1,-1,(1.05,1.45),0,CH)
 c.box(X0,DX0,Y1,Y1+.04,0,CH,'steel','-x');c.box(DX1,X1,Y1,Y1+.04,0,CH,'steel','+x');c.box(DX0,DX1,Y1,Y1+.04,2.10,CH,'steel')
