@@ -1,7 +1,7 @@
 import { ENGINES, playersOf } from '../engines';
-/** لون حقل كل لعبة: درجات من لوحة العلامة حتى تبقى الصالة عائلة واحدة. */
-const FIELD: Record<string, [string, string]> = { baloot: ['#8e1f3c', '#fff1dc'], jackaroo: ['#1f8d7b', '#fff1dc'], ludo: ['#ffb02e', '#3a0a1a'], domino: ['#5b3fa8', '#fff1dc'], pool: ['#0f5c55', '#fff1dc'], carrom: ['#d9652b', '#fff1dc'], connect4: ['#ffd9a0', '#3a0a1a'], xo: ['#2b2f6b', '#fff1dc'], chess: ['#c43d57', '#fff1dc'], backgammon: ['#74342a', '#fff1dc'], lamma: ['#f3c9b4', '#3a0a1a'], draw: ['#2bb8a0', '#2a0713'], trivia: ['#43265e', '#fff1dc'], memory: ['#efe0c4', '#3a0a1a'], mafia: ['#2f0a18', '#fff1dc'] };
-export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: FIELD[e.id]?.[0] ?? '#651a33', fg: FIELD[e.id]?.[1] ?? '#fff1dc' }]));
+/** لون حقل كل لعبة: من مشروبات المقهى ومكانه: توت، نعناع، كراميل، موهيتو أزرق، لاتيه. */
+const FIELD: Record<string, [string, string]> = { baloot: ['#86263a', '#fff6ea'], jackaroo: ['#1d6350', '#fff6ea'], ludo: ['#f2ae45', '#2a1609'], domino: ['#25598a', '#fff6ea'], pool: ['#17503f', '#fff6ea'], carrom: ['#ba6a56', '#1c0d05'], connect4: ['#f1d6a6', '#2a1609'], xo: ['#4c3163', '#fff6ea'], chess: ['#a4552d', '#fff6ea'], backgammon: ['#70402a', '#fff6ea'], lamma: ['#ebc3ae', '#2a1609'], draw: ['#8cb46a', '#1c0d05'], trivia: ['#5f2b50', '#fff6ea'], memory: ['#efe2cb', '#2a1609'], mafia: ['#140a05', '#fff6ea'] };
+export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: FIELD[e.id]?.[0] ?? '#49301e', fg: FIELD[e.id]?.[1] ?? '#fff6ea' }]));
 export const countLabel = ([a, b]: readonly [number, number]) => (a === b ? (a === 2 ? 'لاعبان' : `${a} لاعبين`) : `${a} إلى ${b} لاعبين`);
 export const EMOTES = ['كفو!', 'يا سلام', 'هاردلك', 'هههه', 'عجّل علينا', 'حظ!', 'قيمها؟', 'لعبة نظيفة'];
 export const HELP: Record<string, string[]> = {

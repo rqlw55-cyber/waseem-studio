@@ -1,6 +1,6 @@
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/lalezar/arabic-400.css'; import '@fontsource/lalezar/latin-400.css'; import '@fontsource-variable/readex-pro/wght.css';
+import './tajawal.css'; import '@fontsource/lalezar/arabic-400.css'; import '@fontsource/lalezar/latin-400.css'; import '@fontsource-variable/readex-pro/wght.css';
 import './style.css';
 import { App } from './app';
 import { boot } from './net';

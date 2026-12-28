@@ -20,6 +20,7 @@
   "dependencies": {
     "@fontsource-variable/readex-pro": "^6.0.1",
     "@fontsource/lalezar": "^6.0.1",
+    "@fontsource/tajawal": "^6.0.0",
     "chess.js": "1.4.0",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",

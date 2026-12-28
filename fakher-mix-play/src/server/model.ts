@@ -1,5 +1,5 @@
 import type { Result } from '../engines/types';
-export interface Brand { name: string; logo: string; welcome: string; tagline: string; colors: { ground: string; surface: string; ink: string; accent: string; support: string }; displayFont: string }
+export interface Brand { name: string; logo: string; mark?: string; welcome: string; tagline: string; colors: { ground: string; surface: string; ink: string; accent: string; support: string }; displayFont: string }
 export interface Settings { id: 'main'; secret: string; preview: boolean; brand: Brand; hidden: string[]; sessionMinutes: number; branchChat: boolean; badWords: string[]; ads: { id: string; branchId: string; text: string; on: boolean }[] }
 export interface Admin { id: string; username: string; hash: string; role: 'manager' | 'staff'; branchId: string | null; v: number }
 export interface Branch { id: string; name: string; active: boolean; menuUrl: string; presence: 'code' | 'code_ip'; ips: string[] }

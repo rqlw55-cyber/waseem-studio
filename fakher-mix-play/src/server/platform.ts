@@ -13,8 +13,8 @@ const need: (c: unknown, msg: string, status?: number, code?: string) => asserts
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export const AVATARS = 12;
 export const DEFAULT_BRAND: Settings['brand'] = {
-  name: 'فاخر مكس', logo: '', welcome: 'حيّاك في فاخر مكس. خلّ جلستك أحلى', tagline: 'بلاي',
-  colors: { ground: '#4a0e22', surface: '#651a33', ink: '#fff1dc', accent: '#ffb02e', support: '#2bb8a0' }, displayFont: 'Lalezar',
+  name: 'فاخر مكس', logo: '/brand/logo.webp', mark: '/brand/mark.webp', welcome: 'حيّاك في فاخر مكس. خلّ جلستك أحلى', tagline: 'بلاي',
+  colors: { ground: '#2b190e', surface: '#49301e', ink: '#fff6ea', accent: '#f2ae45', support: '#ba6a56' }, displayFont: 'Tajawal',
 };
 /** بداية اليوم بتوقيت الرياض. */
 const riyadhDay = (t: number) => Math.floor((t + 3 * HOUR) / DAY) * DAY - 3 * HOUR;
@@ -416,8 +416,8 @@ export class Platform {
     if (m.brand) {
       const b = m.brand, c = b.colors ?? {}; for (const k of ['ground', 'surface', 'ink', 'accent', 'support'] as const) if (c[k] !== undefined) { need(/^#[0-9a-f]{6}$/i.test(c[k]), 'لون غير صحيح'); s.brand.colors[k] = c[k]; }
       if (b.name !== undefined) s.brand.name = cleanText(b.name, 30) || s.brand.name; if (b.welcome !== undefined) s.brand.welcome = cleanText(b.welcome, 90) || s.brand.welcome; if (b.tagline !== undefined) s.brand.tagline = cleanText(b.tagline, 30);
-      if (b.logo !== undefined) { need(b.logo === '' || (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) && b.logo.length < 400_000), 'الشعار PNG أو JPG أو WebP بحجم أقل من 300KB'); s.brand.logo = b.logo; }
-      if (b.displayFont !== undefined) { need(['Lalezar', 'Readex Pro Variable'].includes(b.displayFont) || /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/.test(b.displayFont) && b.displayFont.length < 700_000, 'ملف الخط غير صحيح'); s.brand.displayFont = b.displayFont; }
+      for (const k of ['logo', 'mark'] as const) if (b[k] !== undefined) { const v = b[k]; need(v === '' || v === DEFAULT_BRAND[k] || (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 400_000), 'الشعار PNG أو JPG أو WebP بحجم أقل من 300KB'); s.brand[k] = v; }
+      if (b.displayFont !== undefined) { need(['Tajawal', 'Lalezar', 'Readex Pro Variable'].includes(b.displayFont) || /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/.test(b.displayFont) && b.displayFont.length < 700_000, 'ملف الخط غير صحيح'); s.brand.displayFont = b.displayFont; }
     }
     if (m.sessionMinutes !== undefined) { need(isInt(m.sessionMinutes, 15, 720), 'المدة بين 15 و720 دقيقة'); s.sessionMinutes = m.sessionMinutes; } if (typeof m.branchChat === 'boolean') s.branchChat = m.branchChat;
     if (Array.isArray(m.badWords)) s.badWords = m.badWords.map((x: unknown) => cleanText(x, 30)).filter(Boolean).slice(0, 200);

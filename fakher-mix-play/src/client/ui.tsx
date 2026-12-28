@@ -20,7 +20,8 @@ export function Sheet({ children, onClose, title, className = '' }: { children: 
 }
 export function Logo({ big }: { big?: boolean }) {
   const b = useApp((s) => s.brand); if (!b) return null;
-  return b.logo ? <img className={`logo-img ${big ? 'big' : ''}`} src={b.logo} alt={b.name} /> : <span className={`wordmark ${big ? 'big' : ''}`}><b>{b.name}</b><i>{b.tagline}</i></span>;
+  const src = big ? b.logo : b.mark || b.logo, word = <i>{b.tagline}</i>;
+  return src ? <span className={`wordmark ${big ? 'big has-img' : ''}`}><img className={`logo-img ${big ? 'big' : ''}`} src={src} alt={b.name} />{word}</span> : <span className={`wordmark ${big ? 'big' : ''}`}><b>{b.name}</b>{word}</span>;
 }
 export function useNow(ms: number, on = true) { const [n, s] = useState(Date.now()); useEffect(() => { if (!on) return; const i = setInterval(() => s(Date.now()), ms); return () => clearInterval(i); }, [ms, on]); return n; }
 export function Clock({ until, total = 25_000 }: { until: number; total?: number }) {
