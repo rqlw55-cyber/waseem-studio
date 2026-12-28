@@ -8,13 +8,14 @@
 npm install && npm run build
 DATABASE_URL=postgres://user:pass@localhost:5432/fmp ADMIN_PASSWORD='كلمة قوية' npm start
 ```
-الصالة `http://localhost:3000`، والإدارة `http://localhost:3000/admin`. الجداول تُنشأ وحدها. بدون `DATABASE_URL` يعمل من الذاكرة وتضيع البيانات عند الإيقاف.
+الصالة `http://localhost:3000`، والإدارة `http://localhost:3000/<ADMIN_PATH>`. الجداول تُنشأ وحدها. بدون `DATABASE_URL` يعمل من الذاكرة وتضيع البيانات عند الإيقاف.
 
 | المتغير | المعنى |
 |---|---|
 | `DATABASE_URL` | قاعدة PostgreSQL |
 | `ADMIN_PASSWORD` | كلمة مرور المدير، تُستخدم عند إنشاء الحساب أول مرة فقط. بدونها تُولّد وتظهر مرة في السجل |
 | `ADMIN_USER` | اسم المدير، والافتراضي `manager` |
+| `ADMIN_PATH` | عنوان صفحة الإدارة، والافتراضي `admin`. غيّره لعنوان سري مثل `idara-7f3k9`، ولا رابط له في موقع الضيوف |
 | `PREVIEW=0` | يبدأ بدون وضع المعاينة |
 | `NODE_ENV=production` | يفعّل فحص مصدر الاتصال |
 | `TRUST_PROXY=1` | خلف وسيط HTTPS موثوق يضبط `X-Forwarded-For` |
@@ -40,8 +41,8 @@ DATABASE_URL=postgres://user:pass@localhost:5432/fmp ADMIN_PASSWORD='كلمة ق
 شغّل نسخة خادم واحدة فقط على القاعدة (السبب في `ARCHITECTURE.md`).
 
 ## نسخ المعاينة
-- **Cloudflare:** ‏`deploy/worker`. انسخ `admin.example.ts` إلى `admin.ts` وضع ناتج `npm run hash`، ثم `deploy/worker/install.sh <مجلد>`.
-- **جهاز واحد:** ‏`npm run build:solo` ثم انشر `dist-solo/` كملفات ثابتة. ضد الكمبيوتر فقط، وحسابها التجريبي مكشوف عمدًا، فلا تُستخدم للتشغيل.
+- **Cloudflare:** ‏`deploy/worker`. انسخ `admin.example.ts` إلى `admin.ts` وضع ناتج `npm run hash` وعنوان الإدارة السري، ثم `deploy/worker/install.sh <مجلد>`.
+- **جهاز واحد:** ‏`npm run build:solo` ثم انشر `dist-solo/` كملفات ثابتة. ضد الكمبيوتر فقط، وبلا لوحة إدارة.
 
 ## الاختبارات
 `npm test` و`npm run e2e`. النتائج والحدود في `TEST_REPORT.md`.

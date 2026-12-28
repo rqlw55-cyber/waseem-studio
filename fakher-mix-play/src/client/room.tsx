@@ -47,7 +47,7 @@ function Table({ r, onSeat }: { r: RoomV; onSeat: (i: number) => void }) {
 function EndView({ r }: { r: RoomV }) {
   const res = r.result!, win = res.winners.includes(r.seat), W = res.winners.map((i) => r.seats[i]).filter(Boolean), [hide, setHide] = useState(false), humans = r.seats.filter((s) => s?.id && s.on).length;
   if (hide) return <div className="endbar"><Btn onClick={() => setHide(false)}>النتيجة</Btn></div>;
-  return <section className={`end ${res.draw ? 'draw' : win ? 'win' : 'loss'}`} role="dialog" aria-label="النتيجة">{win && <div className="confetti" aria-hidden>{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 9) * 0.13}s`, '--c': ['var(--accent)', 'var(--support)', '#fff6ea', '#c8283c'][i % 4], '--r': `${(i * 53) % 360}deg` } as any} />)}</div>}
+  return <section className={`end ${res.draw ? 'draw' : win ? 'win' : 'loss'}`} role="dialog" aria-label="النتيجة">{win && <div className="confetti" aria-hidden>{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 9) * 0.13}s`, '--c': ['var(--accent)', 'var(--support)', '#ffffff', '#0256fe'][i % 4], '--r': `${(i * 53) % 360}deg` } as any} />)}</div>}
     <h2>{res.draw ? 'تعادل' : win ? 'كفو، فزت!' : 'هاردلك، الجاية لك'}</h2>{!res.draw && <div className="winners">{W.map((s, i) => <span key={i}><Avatar n={s!.avatar} s={W.length > 2 ? 64 : 92} /><b>{s!.nick}</b></span>)}</div>}<p>{res.reason}</p>
     {res.scores && <ul className="scores">{r.seats.map((s, i) => <li key={i} className={res.winners.includes(i) ? 'w' : ''}><span>{s?.nick ?? 'غادر'}</span><b dir="ltr">{res.scores![i]}</b></li>)}</ul>}
     {r.points[r.seat]! > 0 && <p className="pts">+{r.points[r.seat]} نقطة رمزية</p>}

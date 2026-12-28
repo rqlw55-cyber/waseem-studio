@@ -14,8 +14,10 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export const AVATARS = 12;
 export const DEFAULT_BRAND: Settings['brand'] = {
   name: 'فاخر مكس', logo: '/brand/logo.webp', mark: '/brand/mark.webp', welcome: 'حيّاك في فاخر مكس. خلّ جلستك أحلى', tagline: 'بلاي',
-  colors: { ground: '#2b190e', surface: '#49301e', ink: '#fff6ea', accent: '#f2ae45', support: '#ba6a56' }, displayFont: 'Tajawal',
+  colors: { ground: '#000000', surface: '#1c1e21', ink: '#ffffff', accent: '#d1fe17', support: '#ff005b' }, displayFont: 'Tajawal',
 };
+/** ألوان افتراضية سابقة: من لم يغيّرها من اللوحة ينتقل للوحة الجديدة تلقائيًا. */
+const OLD_GROUNDS = ['#2b190e'];
 /** بداية اليوم بتوقيت الرياض. */
 const riyadhDay = (t: number) => Math.floor((t + 3 * HOUR) / DAY) * DAY - 3 * HOUR;
 export interface Options { adminUser?: string; adminHash?: string; adminPassword?: string; preview?: boolean; demoTables?: number; demoToken?: (branchId: string, n: number) => string; onAdminCreated?: (u: string, p: string) => void }
@@ -36,7 +38,7 @@ export class Platform {
   async init() {
     const L = (k: Kind, since = 0) => this.store.load(k, since);
     const [st, ad, br, ta, vi, pl, ro, ma, re, ba, to] = await Promise.all([L('settings'), L('admins'), L('branches'), L('tables'), L('visits'), L('players'), L('rooms'), L('matches', Date.now() - 9 * DAY), L('reports'), L('bans'), L('tournaments')]);
-    if (st[0]) this.settings = st[0];
+    if (st[0]) { this.settings = st[0]; if (OLD_GROUNDS.includes(this.settings.brand.colors.ground)) { this.settings.brand.colors = { ...DEFAULT_BRAND.colors }; await this.store.put('settings', 'main', this.settings); } }
     else {
       this.settings = { id: 'main', secret: newSecret(), preview: this.opt.preview ?? true, brand: structuredClone(DEFAULT_BRAND), hidden: [], sessionMinutes: 120, branchChat: true, badWords: [], ads: [] };
       await this.store.put('settings', 'main', this.settings);

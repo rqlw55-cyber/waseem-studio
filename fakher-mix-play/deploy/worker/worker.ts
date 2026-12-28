@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Platform, type Conn } from '../../src/server/platform';
 import { KINDS, type Kind, type Store } from '../../src/server/store';
-import { ADMIN_HASH, ADMIN_USER } from './admin';
+import { ADMIN_HASH, ADMIN_PATH, ADMIN_USER } from './admin';
 interface Env { ROOMS: DurableObjectNamespace; ASSETS: Fetcher }
 
 class SqlStore implements Store {
@@ -38,7 +38,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname: p } = new URL(req.url);
     if (p === '/ws' || p.startsWith('/api/')) { if (p === '/ws' && req.headers.get('upgrade') !== 'websocket') return new Response('websocket', { status: 426 }); return env.ROOMS.get(env.ROOMS.idFromName('fakher-mix')).fetch(req); }
-    if (req.method === 'GET' && !/\.\w+$/.test(p)) { const r = await env.ASSETS.fetch(new Request(new URL('/', req.url), { headers: req.headers })); const h = new Headers(r.headers); h.set('x-content-type-options', 'nosniff'); h.set('referrer-policy', 'no-referrer'); return new Response(r.body, { status: r.status, headers: h }); }
+    if (req.method === 'GET' && !/\.\w+$/.test(p)) { const r = await env.ASSETS.fetch(new Request(new URL(p.replace(/\/$/, '') === `/${ADMIN_PATH}` ? `/${ADMIN_PATH}` : '/', req.url), { headers: req.headers })); const h = new Headers(r.headers); h.set('x-content-type-options', 'nosniff'); h.set('referrer-policy', 'no-referrer'); return new Response(r.body, { status: r.status, headers: h }); }
     return new Response('404', { status: 404 });
   },
 } satisfies ExportedHandler<Env>;

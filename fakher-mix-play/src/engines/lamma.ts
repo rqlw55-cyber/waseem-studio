@@ -1,6 +1,6 @@
 import { type Engine, type Rng, must, isInt, range, shuffle } from './types';
 
-/** «لمّة ألوان»: لعبة أصلية للمنصة. الورقة: لون + قيمة. الألوان r رمان، m مانجو، n نعناع، b توت، x حر. */
+/** «لمّة ألوان»: لعبة أصلية للمنصة. الورقة: لون + قيمة. الألوان r رمان، m ليمون، n توت أزرق، b لافندر، x حر. */
 export const LAMMA_COLORS = ['r', 'm', 'n', 'b'];
 interface S { n: number; hands: string[][]; deck: string[]; pile: string[]; color: string; turn: number; dir: 1 | -1; drew: boolean; last: { seat: number; what: string; card?: string; target?: number } | null; winner: number }
 const build = () => [...LAMMA_COLORS.flatMap((c) => ['1', '2', '3', '4', '5', '6', '7', '8', 'S', 'R', 'D'].flatMap((v) => [c + v, c + v])), ...range(4).flatMap(() => ['xW', 'xF'])];

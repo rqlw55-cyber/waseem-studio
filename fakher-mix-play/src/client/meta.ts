@@ -1,7 +1,8 @@
 import { ENGINES, playersOf } from '../engines';
-/** لون حقل كل لعبة: من مشروبات المقهى ومكانه: توت، نعناع، كراميل، موهيتو أزرق، لاتيه. */
-const FIELD: Record<string, [string, string]> = { baloot: ['#86263a', '#fff6ea'], jackaroo: ['#1d6350', '#fff6ea'], ludo: ['#f2ae45', '#2a1609'], domino: ['#25598a', '#fff6ea'], pool: ['#17503f', '#fff6ea'], carrom: ['#ba6a56', '#1c0d05'], connect4: ['#f1d6a6', '#2a1609'], xo: ['#4c3163', '#fff6ea'], chess: ['#a4552d', '#fff6ea'], backgammon: ['#70402a', '#fff6ea'], lamma: ['#ebc3ae', '#2a1609'], draw: ['#8cb46a', '#1c0d05'], trivia: ['#5f2b50', '#fff6ea'], memory: ['#efe2cb', '#2a1609'], mafia: ['#140a05', '#fff6ea'] };
-export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: FIELD[e.id]?.[0] ?? '#49301e', fg: FIELD[e.id]?.[1] ?? '#fff6ea' }]));
+/** لمسة لون لكل لعبة من لوحة الموقع (لايم، وردي، أزرق، بنفسجي...)، والسطح نفسه داكن محايد. */
+const HUE: Record<string, string> = { baloot: '#ff005b', jackaroo: '#d1fe17', ludo: '#0256fe', domino: '#924fe8', pool: '#0256fe', carrom: '#ff8a1f', connect4: '#d1fe17', xo: '#924fe8', chess: '#9fbfff', backgammon: '#ff005b', lamma: '#924fe8', draw: '#6ae1a1', trivia: '#d1fe17', memory: '#ff005b', mafia: '#85002f' };
+const field = (id: string) => `radial-gradient(90% 75% at 50% 32%, color-mix(in oklab, ${HUE[id] ?? '#d1fe17'} ${HUE[id] === '#d1fe17' ? 20 : 34}%, #131416), #131416)`;
+export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: field(e.id), fg: '#ffffff' }]));
 export const countLabel = ([a, b]: readonly [number, number]) => (a === b ? (a === 2 ? 'لاعبان' : `${a} لاعبين`) : `${a} إلى ${b} لاعبين`);
 export const EMOTES = ['كفو!', 'يا سلام', 'هاردلك', 'هههه', 'عجّل علينا', 'حظ!', 'قيمها؟', 'لعبة نظيفة'];
 export const HELP: Record<string, string[]> = {

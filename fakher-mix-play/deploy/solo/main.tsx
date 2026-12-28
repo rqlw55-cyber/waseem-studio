@@ -1,13 +1,11 @@
 /**
- * معاينة على جهاز واحد: نفس منصة الخادم (Platform) تعمل داخل المتصفح، فتُجرَّب الألعاب ضد الكمبيوتر ولوحة الإدارة بلا استضافة.
- * ليست للتشغيل الفعلي: لا لعب بين الأجهزة، والبيانات وحساب الإدارة تجريبيان ومحليان في هذا المتصفح.
+ * معاينة على جهاز واحد: نفس منصة الخادم (Platform) تعمل داخل المتصفح، فتُجرَّب الألعاب ضد الكمبيوتر بلا استضافة.
+ * ليست للتشغيل الفعلي: لا لعب بين الأجهزة، والبيانات تجريبية ومحلية في هذا المتصفح.
  */
-import { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/client/tajawal.css'; import '@fontsource/lalezar/arabic-400.css'; import '@fontsource-variable/readex-pro/wght.css';
 import '../../src/client/style.css'; import './solo.css';
 import { App } from '../../src/client/app';
-import Admin from '../../src/client/admin';
 import { boot, transport, toast } from '../../src/client/net';
 import { Platform, type Conn } from '../../src/server/platform';
 import { MemoryStore, KINDS, type Kind } from '../../src/server/store';
@@ -20,7 +18,7 @@ class LocalStore extends MemoryStore {
   override async put(k: Kind, id: string, d: any) { await super.put(k, id, d); this.later(); }
   override async del(k: Kind, id: string) { await super.del(k, id); this.later(); }
 }
-const app = new Platform(new LocalStore(), { adminUser: 'demo', adminPassword: 'demo-fakher', preview: true, demoTables: 4 });
+const app = new Platform(new LocalStore(), { preview: true, demoTables: 4 });
 const ready = app.init(); setInterval(() => app.tick(), 150);
 transport.fetch = async (path, method, body, auth) => { await ready; const r = await app.handle({ method, path, body: body ? JSON.parse(JSON.stringify(body)) : null, auth: auth ? `Bearer ${auth}` : '', ip: 'local' }); return { ok: r.status < 400, status: r.status, body: JSON.parse(JSON.stringify(r.body)) }; };
 transport.open = () => {
@@ -30,9 +28,7 @@ transport.open = () => {
 };
 transport.save = () => toast('التنزيل يعمل في النسخة المستضافة', true);
 
-const useHash = () => useSyncExternalStore((f) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, () => location.hash);
 function Root() {
-  const admin = useHash() === '#admin';
-  return <>{admin ? <><div className="solo">إدارة تجريبية. المستخدم demo، كلمة المرور demo-fakher <a href="#play">الصالة</a></div><Admin /></> : <><div className="solo">معاينة على جهاز واحد، ضد الكمبيوتر <a href="#admin">لوحة الإدارة</a></div><App /></>}</>;
+  return <><div className="solo">معاينة على جهاز واحد، ضد الكمبيوتر</div><App /></>;
 }
 void boot(); createRoot(document.getElementById('root')!).render(<Root />);

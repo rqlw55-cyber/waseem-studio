@@ -5,6 +5,8 @@ import { WebSocketServer } from 'ws';
 import type { Conn, Platform } from './platform';
 
 const env = process.env, DIST = join(import.meta.dirname, '../../dist');
+/** مسار لوحة الإدارة. غيّره لعنوان لا يُخمَّن: ADMIN_PATH=idara-xxxx */
+const ADMIN = `/${(env.ADMIN_PATH || 'admin').replace(/^\/+|\/+$/g, '')}`;
 // لا يُقرأ عنوان العميل من الترويسات إلا خلف وكيل موثوق
 const ipOf = (r: IncomingMessage) => (env.TRUST_PROXY === '1' && String(r.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim()) || r.socket.remoteAddress?.replace(/^::ffff:/, '') || '';
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -21,7 +23,7 @@ export function serve(app: Platform, port: number) {
       res.writeHead(r.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...HEADERS }).end(JSON.stringify(r.body)); return;
     }
     const f = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, ''), ext = extname(f);
-    try { const data = await readFile(join(DIST, ext ? f : 'index.html')); res.writeHead(200, { 'content-type': MIME[ext || '.html'] ?? 'application/octet-stream', 'cache-control': f.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...HEADERS }).end(data); }
+    try { const data = await readFile(join(DIST, path.replace(/\/$/, '') === ADMIN ? 'admin.html' : f === '/admin.html' ? '404' : ext ? f : 'index.html')); res.writeHead(200, { 'content-type': MIME[ext || '.html'] ?? 'application/octet-stream', 'cache-control': f.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...HEADERS }).end(data); }
     catch { res.writeHead(404, HEADERS).end('404'); }
   });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32_000, perMessageDeflate: { threshold: 1024 } });
