@@ -38,7 +38,7 @@ function Welcome({ scanned }: { scanned: string }) {
   const join = async () => { setBusy(true); setErr(''); try { const r = await api('/api/join', { token: tok, code, nick, avatar: av, device: device() }); ls.set('fmp.nick', nick); ls.set('fmp.av', String(av)); history.replaceState(null, '', '/'); signIn(r.token); } catch (e: any) { setErr(e.message); } setBusy(false); };
   const hint = demo?.branches.flatMap((b: any) => b.tables).find((t: any) => t.token === tok)?.code;
   return <main className="welcome"><header><Logo big /><h1>{brand.welcome}</h1></header>
-    {ended && !tok && <p className="notice">{ended}</p>}
+    {ended && <p className="notice">{ended}</p>}
     {tok && info ? <form className="join" onSubmit={(e) => { e.preventDefault(); void join(); }}>
       <p className="where"><b>فرع {info.branch}</b><span>{info.table}</span></p>
       <fieldset className="pick"><legend>اختر شخصيتك</legend><div className="avs">{Array.from({ length: 12 }, (_, i) => <button type="button" key={i} aria-label={`شخصية ${i + 1}`} aria-pressed={av === i} onClick={() => { sfx.tap(); setAv(i); }}><img src={`/art/av${i}.webp`} alt="" /></button>)}</div></fieldset>
@@ -75,7 +75,7 @@ function Home({ open, go }: { open: (id: string) => void; go: (t: Tab) => void }
 }
 function Games({ open }: { open: (id: string) => void }) {
   const games = useApp((s) => s.games), [f, setF] = useState('all'); const L = games.filter((g) => { const m = META[g]!; return f === 'all' || (f === 'solo' ? m.bots : f === 'two' ? m.players[0] <= 2 : m.players[1] >= 4); });
-  return <><h1>الألعاب</h1><Seg label="تصفية" v={f} set={setF} items={[['all', 'الكل'], ['solo', 'ضد الكمبيوتر'], ['two', 'لاعبان'], ['four', '4 فأكثر']]} /><div className="grid">{L.map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div></>;
+  return <><h1>الألعاب</h1><Seg label="تصفية" v={f} set={setF} items={[['all', 'الكل'], ['solo', 'فردي'], ['two', 'لاعبان'], ['four', '4 فأكثر']]} /><div className="grid">{L.map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div></>;
 }
 function GameSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const m = META[id]!, people = useApp((s) => s.lobby?.people ?? []), free = people.filter((p) => !p.busy), [v, setV] = useState(m.variants[0]!.id), vr = m.variants.find((x) => x.id === v)!, [n, setN] = useState(m.bots ? Math.max(2, vr.players.includes(4) && id === 'baloot' ? 4 : vr.players[0]!) : vr.players[0]!), [who, setWho] = useState(false);
