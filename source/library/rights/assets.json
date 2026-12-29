@@ -11,9 +11,10 @@
    "licenseUrl": "https://polyhaven.com/license",
    "commercial": true,
    "attribution": "not required, given anyway",
-   "sha256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48",
-   "bytes": 1269188,
-   "added": "2026-12-29"
+   "sha256": "06bd74ad38c58ee3399e224d67a4e253ab51bf9dd3704c8257dd367f74ef007e",
+   "bytes": 108855,
+   "added": "2026-12-29",
+   "change": "resized to 1440 px and recompressed"
   },
   {
    "id": "ph-wood_table_001",
@@ -26,9 +27,10 @@
    "licenseUrl": "https://polyhaven.com/license",
    "commercial": true,
    "attribution": "not required, given anyway",
-   "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096",
-   "bytes": 924532,
-   "added": "2026-12-29"
+   "sha256": "5b8e04c629d66da96944c03350fb5f0a07493292d1967b44d2ab7a2628874a6f",
+   "bytes": 229977,
+   "added": "2026-12-29",
+   "change": "resized to 1440 px and recompressed"
   },
   {
    "id": "ph-brown_leather",
@@ -41,9 +43,10 @@
    "licenseUrl": "https://polyhaven.com/license",
    "commercial": true,
    "attribution": "not required, given anyway",
-   "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8",
-   "bytes": 2137518,
-   "added": "2026-12-29"
+   "sha256": "9e3a5205e4982d91012dc1b90e3ddb3c12c1deb4e6782caeccf55e9ffe2893b8",
+   "bytes": 221410,
+   "added": "2026-12-29",
+   "change": "resized to 1440 px and recompressed"
   }
  ]
 }

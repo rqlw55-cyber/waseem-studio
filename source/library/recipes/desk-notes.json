@@ -20,7 +20,7 @@
    "start": 0,
    "frames": 240,
    "orient": "any",
-   "asset": { "u": "a/ph-wood_table_001.jpg", "n": 924532, "h": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096" },
+   "asset": { "u": "a/ph-wood_table_001.jpg", "n": 229977, "h": "5b8e04c629d66da96944c03350fb5f0a07493292d1967b44d2ab7a2628874a6f" },
    "look": {
     "keys": [
      { "f": 0, "s": 1.12, "e": "out" },
