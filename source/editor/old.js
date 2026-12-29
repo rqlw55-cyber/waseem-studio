@@ -1,0 +1,8 @@
+// The presenter studio keeps its own storage. It is only read here: added fonts are copied over, and its projects are listed so they can be opened there.
+import * as db from '../src/store.js'; const NAME = 'waseem-studio';
+const open = async () => { if (indexedDB.databases && !(await indexedDB.databases().catch(() => [{ name: NAME }])).some(d => d.name === NAME)) return null; return new Promise(ok => { let fresh = false; const r = indexedDB.open(NAME); r.onupgradeneeded = () => { fresh = true; r.transaction.abort(); }; // it did not exist: leave no empty copy behind
+  r.onsuccess = () => ok(r.result); r.onerror = e => { if (fresh) e.preventDefault(); ok(null); }; r.onblocked = () => ok(null); }); };
+const read = async (store, f) => { const d = await open(); if (!d) return []; try { if (!d.objectStoreNames.contains(store)) return []; return await new Promise((ok, no) => { const q = f(d.transaction(store).objectStore(store)); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } finally { d.close(); } };
+export const projects = async () => (await read('projects', s => s.getAll()).catch(() => [])).sort((a, b) => b.modified - a.modified);
+export async function bringFonts() { const K = await read('fonts', s => s.getAllKeys()), had = new Set(await db.get('kv', 'old-fonts') || []); let n = 0; for (const k of K) { if (had.has(k)) continue; const f = await read('fonts', s => s.get(k)); if (f?.data) { await db.put('fonts', k, f); n++; } had.add(k); } if (K.length) await db.put('kv', 'old-fonts', [...had]); return n; }
+export function openProject(id) { sessionStorage.setItem('ws-open', JSON.stringify([id])); location.href = 'studio.html'; }
