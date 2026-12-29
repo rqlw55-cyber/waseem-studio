@@ -168,7 +168,7 @@ X0,X1,Y0,Y1=-4.02,-2.70,.56,1.80;CH=2.25
 c.face([(X0,Y0,0),(X1,Y0,0),(X1,Y1+.10,0),(X0,Y1+.10,0)],'tile');c.face([(X0,Y1+.03,CH),(X1,Y1+.03,CH),(X1,Y0,CH),(X0,Y0,CH)],'cabceil')
 c.box(X0-.04,X0,Y0,Y1+.04,0,CH,'steel','-x+z-z');c.box(X1,X1+.04,Y0,Y1+.04,0,CH,'steel','+x+z-z');c.box(X0,X1,Y0-.04,Y0,0,CH,'steel','-y+z-z')
 c.box(-3.76,-2.96,Y0,Y0+.012,.01,CH-.01,'glass');seams(c,'x',X0,1,(1.05,1.45),0,CH);seams(c,'x',X1,-1,(1.05,1.45),0,CH)
-c.box(X0,DX0,Y1,Y1+.04,0,CH,'steel','-x');c.box(DX1,X1,Y1,Y1+.04,0,CH,'steel','+x');c.box(DX0,DX1,Y1,Y1+.04,2.10,CH,'steel')
+c.box(X0,DX0,Y1,Y1+.04,0,CH,'steel','-x');c.box(DX1,X1,Y1,Y1+.04,0,CH,'steel','+x');c.box(DX0,DX1,Y1,Y1+.04,2.10,CH,'black')
 c.box(DX0-.03,DX0-.026,Y1-.003,Y1,0,2.2,'steel_d');c.box(X0,X1,Y0,Y0+.02,0,.07,'steel_d');c.box(X0,X0+.012,Y0,Y1,0,.07,'steel_d');c.box(X1-.012,X1,Y0,Y1,0,.07,'steel_d')
 # panel plate
 px,py=-3.838,Y1-.012;c.box(px-.135,px+.135,py,Y1,.95,1.96,'steel');c.box(px-.137,px+.137,py+.003,Y1,.946,1.964,'black')

@@ -74,6 +74,6 @@ bpy.data.collections['LAMPS_bake_only'].hide_render=True;bpy.data.collections['L
 for o in O:
     if o.type=='LIGHT':o.hide_render=True
 s.world.node_tree.nodes['Background'].inputs[0].default_value=(.0009,.0011,.0018,1)
-s.render.engine='CYCLES';c=s.cycles;c.max_bounces=2;c.glossy_bounces=2;c.diffuse_bounces=0;c.transmission_bounces=0;c.use_light_tree=False;c.sample_clamp_indirect=3;c.pixel_filter_type='BLACKMAN_HARRIS'
+s.render.engine='CYCLES';c=s.cycles;c.max_bounces=2;c.glossy_bounces=2;c.diffuse_bounces=0;c.transmission_bounces=0;c.use_light_tree=False;c.sample_clamp_indirect=.8;c.pixel_filter_type='BLACKMAN_HARRIS'
 s.view_settings.view_transform='Standard';s.render.resolution_x,s.render.resolution_y=1920,1080;s.render.fps=30;s.render.use_persistent_data=True;refcams.make()
 bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=out,compress=True);print('SAVED',out,os.path.getsize(out)/1e6)
