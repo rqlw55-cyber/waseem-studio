@@ -1,0 +1,53 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>دليل نقل فاخر مكس بلاي</title>
+<style>
+@font-face{font-family:R;src:url(../node_modules/@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:R;src:url(../node_modules/@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2);font-weight:200 700}
+@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{font:400 11.5pt/1.85 R;color:#131517;margin:0}h1{font-size:27pt;line-height:1.35;margin:0 0 4mm}h2{font-size:16pt;margin:9mm 0 3mm;break-after:avoid}h2:before{content:"";display:inline-block;width:11px;height:11px;background:#d1fe17;border:2px solid #131517;margin-inline-end:9px}p{margin:0 0 3mm}ol,ul{margin:0 0 3mm;padding-inline-start:7mm}li{margin-bottom:1.2mm}
+.box{background:#131517;color:#fff;border-radius:5mm;padding:5mm 6mm;margin:4mm 0;break-inside:avoid}.box b{color:#d1fe17}.box a{color:#d1fe17;direction:ltr;unicode-bidi:isolate}.warn{border:2px solid #ff005b;border-radius:4mm;padding:3mm 5mm;break-inside:avoid;margin:3mm 0}
+.shots{display:flex;gap:8mm;justify-content:center;margin:4mm 0;break-inside:avoid}.shots figure{margin:0;width:58mm}.shots img{width:100%;border-radius:4mm;display:block}.shots figcaption{font-size:9.5pt;color:#555;text-align:center;margin-top:1.5mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm}tr{break-inside:avoid}td,th{text-align:start;padding:2mm 3mm;border-bottom:1px solid #d5d7da;vertical-align:top}th{background:#f0f1f3}td:first-child{white-space:nowrap;font-weight:600}
+</style><style>code{direction:ltr;unicode-bidi:isolate;font-size:10.5pt;background:#f0f1f3;border-radius:4px;padding:0 5px;word-break:break-all}.box code{background:#2b2e31}td code{white-space:nowrap}h2 small{font-size:10.5pt;font-weight:400;color:#555}</style>
+<h1>دليل نقل فاخر مكس بلاي</h1>
+<p>بعد هذي الخطوات تصير اللعبة على دومينك وفي حسابات باسمك، بدون شارة هيجزفيلد وبدون اسمهم في الرابط.</p>
+<div class="box"><b>الشغل عليك:</b> قرابة ساعة، ثم انتظار الدومين حتى يشتغل.<br><b>التكلفة:</b> قرابة 13 إلى 14 دولار بالشهر للاستضافة، والدومين يُدفع سنويًا.<br><b>الدفع والحسابات:</b> كلها باسمك وببطاقتك. ما أحد يدخلها غيرك.</div>
+<table><tr><th>الشيء</th><th>وين</th><th>السعر</th></tr>
+<tr><td>خادم اللعبة</td><td>Render</td><td>7 دولار بالشهر</td></tr>
+<tr><td>قاعدة البيانات</td><td>Render</td><td>6 دولار بالشهر، ومساحة تخزين بأقل من نصف دولار</td></tr>
+<tr><td>الدومين</td><td>أي شركة دومينات</td><td>يختلف حسب الاسم، والسعر يظهر لك قبل الشراء</td></tr></table>
+<p>أسعار Render من صفحتهم في 29 ديسمبر 2026، وقد يُضاف عليها ضريبة. باقتهم المجانية للأفراد فيها 5 جيجا نقل بيانات بالشهر، والزيادة 0.15 دولار لكل جيجا.</p>
+
+<h2>1. اشترِ الدومين</h2>
+<ol><li>ادخل موقع شركة دومينات مثل Namecheap أو GoDaddy، وسجّل حسابًا بإيميلك.</li><li>ابحث عن الاسم اللي تبيه. ‎<code>.com</code> أسهل وأسرع خيار.</li><li>اشترِ الدومين فقط. ما تحتاج استضافة ولا إيميل ولا شهادة SSL، لأن Render يعطيك الشهادة مجانًا.</li><li>فعّل التجديد التلقائي حتى ما يضيع عليك الاسم.</li></ol>
+
+<h2>2. افتح حساب Render</h2>
+<ol><li>ادخل <code>render.com</code> وسجّل بحساب GitHub نفسه اللي فيه مشروعك.</li><li>أضف بطاقتك من <b>Billing</b>. خلّ الباقة <b>Hobby</b>، واشتراكها صفر.</li></ol>
+
+<h2>3. شغّل اللعبة</h2>
+<ol><li>اضغط <b>New</b> ثم <b>Blueprint</b>.</li><li>اختر المستودع <code>waseem-studio</code>. إذا ما ظهر لك، اسمح لـRender بالوصول له من GitHub.</li><li>في <b>Branch</b> اختر <code>claude/gallant-feynman-43jc33</code>.</li><li>في <b>Blueprint Path</b> اكتب:<br><code>fakher-mix-play/deploy/render/render.yaml</code></li><li>يطلب منك ثلاث قيم. اكتبها واحفظها عندك:</li></ol>
+<table><tr><th>الخانة</th><th>وش تكتب</th></tr>
+<tr><td><code>ADMIN_USER</code></td><td>اسم دخولك للإدارة، بحروف إنجليزية</td></tr>
+<tr><td><code>ADMIN_PASSWORD</code></td><td>كلمة مرور جديدة وقوية، 10 أحرف أو أكثر</td></tr>
+<tr><td><code>ADMIN_PATH</code></td><td>عنوان الإدارة السري. حروف إنجليزية صغيرة وأرقام صعبة التخمين، بدون مسافات وبدون <code>/</code></td></tr></table>
+<ol start="6"><li>راجع القائمة: خادم واحد وقاعدة واحدة. اضغط <b>Deploy Blueprint</b>، وهنا يبدأ الدفع.</li><li>انتظر حتى تصير الحالة <b>Live</b>، وافتح الرابط اللي ينتهي بـ<code>onrender.com</code>. لازم تظهر لك اللعبة.</li></ol>
+
+<h2>4. اربط الدومين</h2>
+<ol><li>في Render افتح الخدمة <code>fakher-play</code>، ثم <b>Settings</b>، ثم <b>Custom Domains</b>، واضغط <b>Add Custom Domain</b>.</li><li>اكتب دومينك بدون <code>www</code>. ‎Render يضيف <code>www</code> وحده.</li><li>في شركة الدومين افتح <b>DNS</b> وأضف السطرين:</li></ol>
+<table><tr><th>النوع</th><th>الاسم</th><th>القيمة</th></tr>
+<tr><td><code>A</code></td><td><code>@</code></td><td><code>216.24.57.1</code></td></tr>
+<tr><td><code>CNAME</code></td><td><code>www</code></td><td>عنوانك المنتهي بـ<code>onrender.com</code></td></tr></table>
+<ol start="4"><li>احذف أي سطر قديم من نوع <code>AAAA</code>، وأي سطر <code>A</code> ثانٍ اسمه <code>@</code>.</li><li>ارجع لـRender واضغط <b>Verify</b>. غالبًا يشتغل خلال دقائق، وأحيانًا ياخذ ساعات.</li></ol>
+<p>إذا كانت القيم في صفحة Render تختلف عن الجدول، اعتمد اللي في صفحتهم.</p>
+
+<h2>5. جهّز المقهى</h2>
+<ol><li>افتح دومينك وبعده <code>/</code> ثم عنوان الإدارة السري، وادخل.</li><li>عدّل أسماء الطاولات. إذا كنت غيّرت الهوية أو الإعلانات في النسخة الحالية، أعد كتابتها هنا.</li><li>حمّل رموز QR من جديد واطبعها. <b>الرموز القديمة تفتح الموقع القديم.</b></li><li>افتح طاولتين وجرّب بجوالين: ادخل من الرمز، والعبوا مباراة، وأغلق الطاولة.</li><li>الأكواد ما تظهر للناس على موقعك الجديد. الموظف يعطيها للضيف.</li></ol>
+<div class="warn"><b>ما ينتقل من الموقع الحالي:</b> أسماء اللاعبين ونقاطهم والأكواد. موقعك الجديد يبدأ نظيفًا.</div>
+
+<h2>بعد التشغيل</h2>
+<ul><li><b>التحديث:</b> ما ينزل شيء وحده. إذا جهز تعديل جديد، اضغط <b>Manual Deploy</b> بعد إغلاق المقهى.</li><li><b>النسخ الاحتياطي:</b> Render يخليك ترجع القاعدة لأي وقت من آخر 3 أيام.</li><li><b>عدد الخوادم:</b> خلّه 1 دائمًا. لو زدته انقسم اللاعبون ولا شاف بعضهم بعضًا.</li><li><b>شرط واي فاي الفرع:</b> لا تفعّله إلا بعد تجربته بجوالك داخل الفرع ومن خارجه.</li><li><b>الموقع الحالي:</b> خلّه شغالًا حتى تتأكد من الجديد، ثم أوقفه.</li></ul>
+
+<h2>إذا صار شيء</h2>
+<table><tr><th>المشكلة</th><th>الحل</th></tr>
+<tr><td>الحالة Failed</td><td>افتح <b>Logs</b>، وانسخ آخر 30 سطرًا وأرسلها لي</td></tr>
+<tr><td>الدومين ما يفتح</td><td>راجع سطري DNS وتأكد من حذف <code>AAAA</code></td></tr>
+<tr><td>الإدارة تفتح اللعبة</td><td>عنوان الإدارة غلط. تلقاه في <b>Environment</b> باسم <code>ADMIN_PATH</code></td></tr></table>
+<p>لا ترسل لأحد كلمات المرور ولا قيمة <code>DATABASE_URL</code>، حتى لو كان يساعدك.</p>

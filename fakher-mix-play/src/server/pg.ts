@@ -4,7 +4,7 @@ import { KINDS, type Kind, type Store } from './store';
 /** جدول لكل نوع: معرّف، فرع، وقت، وبيانات JSONB. الكتابة فورية والذاكرة نسخة العمل. */
 export class PgStore implements Store {
   private pool: pg.Pool;
-  constructor(url: string) { this.pool = new pg.Pool({ connectionString: url, max: 5 }); }
+  constructor(url: string) { this.pool = new pg.Pool({ connectionString: url, max: 5 }); this.pool.on('error', (e) => console.error('قاعدة البيانات: انقطع اتصال خامل، نفتح غيره', e.message)); }
   async init() {
     for (const k of KINDS) {
       await this.pool.query(`create table if not exists ${k} (id text primary key, branch_id text, at timestamptz not null default now(), data jsonb not null)`);

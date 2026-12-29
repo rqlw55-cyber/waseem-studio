@@ -8,7 +8,8 @@ const env = process.env, DIST = join(import.meta.dirname, '../../dist');
 /** مسار لوحة الإدارة. غيّره لعنوان لا يُخمَّن: ADMIN_PATH=idara-xxxx */
 const ADMIN = `/${(env.ADMIN_PATH || 'admin').replace(/^\/+|\/+$/g, '')}`;
 // لا يُقرأ عنوان العميل من الترويسات إلا خلف وكيل موثوق
-const ipOf = (r: IncomingMessage) => (env.TRUST_PROXY === '1' && String(r.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim()) || r.socket.remoteAddress?.replace(/^::ffff:/, '') || '';
+const IPH = (env.CLIENT_IP_HEADER ?? '').toLowerCase(); // ترويسة يضبطها الوسيط نفسه، مثل cf-connecting-ip
+const ipOf = (r: IncomingMessage) => (IPH && String(r.headers[IPH] ?? '').trim()) || (env.TRUST_PROXY === '1' && String(r.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim()) || r.socket.remoteAddress?.replace(/^::ffff:/, '') || '';
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 export const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
 

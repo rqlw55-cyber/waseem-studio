@@ -1,0 +1,39 @@
+# فاخر مكس بلاي على Render: خادم واحد وقاعدة بيانات واحدة، والاثنان مدفوعان.
+# في Render: New > Blueprint، ثم اكتب مسار الملف: fakher-mix-play/deploy/render/render.yaml
+# لا ترفع عدد النسخ فوق 1: الغرف الحية تعيش في ذاكرة خادم واحد.
+databases:
+  - name: fakher-db
+    plan: 0.1c-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+    diskSizeGB: 1
+    ipAllowList: [] # لا أحد يصل للقاعدة من الإنترنت
+services:
+  - type: web
+    name: fakher-play
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    numInstances: 1
+    rootDir: fakher-mix-play
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node --import tsx src/server/node.ts # مباشرة، حتى تصل إشارة الإيقاف ويُحفظ كل شيء
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off" # التحديث بيدك، بعد إغلاق المقهى
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: PREVIEW
+        value: "0"
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: DATABASE_URL
+        fromDatabase: { name: fakher-db, property: connectionString }
+      - key: ADMIN_USER # يسألك Render عن الثلاثة هذي وقت الإنشاء، ولا تُكتب هنا
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_PATH
+        sync: false

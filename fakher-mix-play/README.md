@@ -19,6 +19,7 @@ DATABASE_URL=postgres://user:pass@localhost:5432/fmp ADMIN_PASSWORD='كلمة ق
 | `PREVIEW=0` | يبدأ بدون وضع المعاينة |
 | `NODE_ENV=production` | يفعّل فحص مصدر الاتصال |
 | `TRUST_PROXY=1` | خلف وسيط HTTPS موثوق يضبط `X-Forwarded-For` |
+| `CLIENT_IP_HEADER` | اسم الترويسة اللي يضع فيها الوسيط عنوان الزائر، مثل `cf-connecting-ip`. لا تضبطها إلا إذا كان الوسيط يكتبها بنفسه |
 | `PORT` | المنفذ، والافتراضي 3000 |
 
 ## عمل الموظف اليومي
@@ -31,7 +32,7 @@ DATABASE_URL=postgres://user:pass@localhost:5432/fmp ADMIN_PASSWORD='كلمة ق
 
 ## من المعاينة إلى التشغيل في الفرعين
 1. موافقة الإدارة على استخدام الشعار وعلى القواعد المعلّمة في `GAME_RULES.md`.
-2. استضافة Node واحدة مع PostgreSQL ونسخ احتياطي يومي، ودومين بـHTTPS. الوسيط يجب أن يمرّر WebSocket.
+2. استضافة Node واحدة مع PostgreSQL ونسخ احتياطي يومي، ودومين بـHTTPS. الوسيط يجب أن يمرّر WebSocket. ملف Render جاهز في `deploy/render/render.yaml`، والخطوات في `docs/move-guide.html`.
 3. شغّل بـ`NODE_ENV=production PREVIEW=0` وكلمة مرور جديدة. ولو كانت القاعدة من المعاينة، أوقف وضع المعاينة من «الفروع والإعلانات».
 4. أنشئ حساب موظف لكل فرع، وأضف الطاولات بأسمائها الفعلية.
 5. اختياري: أضف عنوان شبكة الفرع الثابت وفعّل «كود وشبكة الفرع».
