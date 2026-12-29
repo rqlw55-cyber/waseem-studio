@@ -4,16 +4,17 @@ import { META, countLabel } from './meta';
 import { Art, Avatar, Btn, Icon, Logo, Seg, Sheet, useNow } from './ui';
 import { isMuted, setMuted, sfx } from './sound';
 import { RoomScreen } from './room';
+import { loadFamily, uiFonts } from './fonts';
 
 export function applyBrand(b: { colors: Record<string, string>; displayFont: string }) {
   const r = document.documentElement.style; for (const [k, v] of Object.entries(b.colors)) r.setProperty(`--${k}`, v);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', b.colors.ground!);
-  if (b.displayFont.startsWith('data:')) { let s = document.getElementById('bf'); if (!s) { s = document.createElement('style'); s.id = 'bf'; document.head.append(s); } s.textContent = `@font-face{font-family:BrandFont;src:url(${b.displayFont})}`; r.setProperty('--display', 'BrandFont, Lalezar'); } else r.setProperty('--display', `"${b.displayFont}"`);
+  if (b.displayFont.startsWith('data:')) { let s = document.getElementById('bf'); if (!s) { s = document.createElement('style'); s.id = 'bf'; document.head.append(s); } s.textContent = `@font-face{font-family:BrandFont;src:url(${b.displayFont})}`; r.setProperty('--display', 'BrandFont, Tajawal'); } else { void loadFamily(b.displayFont); r.setProperty('--display', `"${b.displayFont}", Tajawal`); }
 }
 export function App() {
   const brand = useApp((s) => s.brand), me = useApp((s) => s.me), room = useApp((s) => s.room), token = useApp((s) => s.token), preview = useApp((s) => s.preview), link = useApp((s) => s.link);
   const [intro, setIntro] = useState(true);
-  useEffect(() => { const t = setTimeout(() => setIntro(false), matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1150); return () => clearTimeout(t); }, []);
+  useEffect(() => { let on = true; const t = setTimeout(() => void uiFonts.then(() => on && setIntro(false)), matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1150); return () => { on = false; clearTimeout(t); }; }, []);
   useEffect(() => { if (brand) applyBrand(brand); }, [brand]);
   const scanned = useMemo(() => new URLSearchParams(location.search).get('t') ?? '', []);
   if (intro || !brand || (token && !me && link === 'off' && !getState().ended)) return <Splash />;

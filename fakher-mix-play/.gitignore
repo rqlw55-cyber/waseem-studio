@@ -7,3 +7,5 @@ playwright-report
 test-results-json
 deploy/worker/admin.ts
 dist-solo
+# خطوط مرخّصة لا تُنشر في المستودع
+private

@@ -3,7 +3,7 @@
  * ليست للتشغيل الفعلي: لا لعب بين الأجهزة، والبيانات تجريبية ومحلية في هذا المتصفح.
  */
 import { createRoot } from 'react-dom/client';
-import '../../src/client/tajawal.css'; import '@fontsource/lalezar/arabic-400.css'; import '@fontsource-variable/readex-pro/wght.css';
+import '../../src/client/fonts';
 import '../../src/client/style.css'; import './solo.css';
 import { App } from '../../src/client/app';
 import { boot, transport, toast } from '../../src/client/net';

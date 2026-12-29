@@ -47,3 +47,6 @@ DATABASE_URL=postgres://user:pass@localhost:5432/fmp ADMIN_PASSWORD='كلمة ق
 
 ## الاختبارات
 `npm test` و`npm run e2e`. النتائج والحدود في `TEST_REPORT.md`.
+
+## الخط المرخّص
+ضع ملفات woff2 الخمسة لخط ثمانية في `private/fonts` قبل البناء (الأسماء في `scripts/fonts-plugin.ts`). المجلد خارج Git لأن الرخصة تمنع نشر الملفات. التفاصيل في `BRAND.md`.

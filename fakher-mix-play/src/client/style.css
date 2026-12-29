@@ -1,5 +1,5 @@
 /* فاخر مكس بلاي. الألوان الخمسة تأتي من لوحة الإدارة، وما عداها مشتق منها. */
-:root{--ground:#000000;--surface:#1c1e21;--ink:#ffffff;--accent:#d1fe17;--support:#ff005b;--display:"Tajawal";--ui:"Readex Pro Variable",system-ui,sans-serif;--deep:color-mix(in oklab,var(--surface) 66%,var(--ground));--dim:color-mix(in oklab,var(--ink) 64%,var(--ground));--line:color-mix(in oklab,var(--ink) 10%,transparent);--onacc:#131517;--ease:cubic-bezier(.2,.8,.25,1);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+:root{--ground:#000000;--surface:#1c1e21;--ink:#ffffff;--accent:#d1fe17;--support:#ff005b;--display:"Thmanyah Sans Black",Tajawal;--ui:"Thmanyah Sans","Readex Pro Variable",system-ui,sans-serif;--deep:color-mix(in oklab,var(--surface) 66%,var(--ground));--dim:color-mix(in oklab,var(--ink) 64%,var(--ground));--line:color-mix(in oklab,var(--ink) 10%,transparent);--onacc:#131517;--ease:cubic-bezier(.2,.8,.25,1);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
 --frz:radial-gradient(circle at 50% 0,#000 5px,#0000 5.6px) 50% 0/16px 7px repeat-x;--bokeh:radial-gradient(120% 60% at 50% -12%,color-mix(in oklab,var(--accent) 20%,#0000),#0000 70%)}
 /* شارة الاستضافة العائمة، إن وُجدت: نرفع المحتوى فوقها حتى لا تغطي أزرار اللعبة */
 :root:has(#hf-watermark){--sb:calc(env(safe-area-inset-bottom) + 48px)}

@@ -14,7 +14,7 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export const AVATARS = 12;
 export const DEFAULT_BRAND: Settings['brand'] = {
   name: 'فاخر مكس', logo: '/brand/logo.webp', mark: '/brand/mark.webp', welcome: 'حيّاك في فاخر مكس. خلّ جلستك أحلى', tagline: 'بلاي',
-  colors: { ground: '#000000', surface: '#1c1e21', ink: '#ffffff', accent: '#d1fe17', support: '#ff005b' }, displayFont: 'Tajawal',
+  colors: { ground: '#000000', surface: '#1c1e21', ink: '#ffffff', accent: '#d1fe17', support: '#ff005b' }, displayFont: 'Thmanyah Sans Black',
 };
 /** ألوان افتراضية سابقة: من لم يغيّرها من اللوحة ينتقل للوحة الجديدة تلقائيًا. */
 const OLD_GROUNDS = ['#2b190e'];
@@ -38,9 +38,9 @@ export class Platform {
   async init() {
     const L = (k: Kind, since = 0) => this.store.load(k, since);
     const [st, ad, br, ta, vi, pl, ro, ma, re, ba, to] = await Promise.all([L('settings'), L('admins'), L('branches'), L('tables'), L('visits'), L('players'), L('rooms'), L('matches', Date.now() - 9 * DAY), L('reports'), L('bans'), L('tournaments')]);
-    if (st[0]) { this.settings = st[0]; if (OLD_GROUNDS.includes(this.settings.brand.colors.ground)) { this.settings.brand.colors = { ...DEFAULT_BRAND.colors }; await this.store.put('settings', 'main', this.settings); } }
+    if (st[0]) { this.settings = st[0]; if (OLD_GROUNDS.includes(this.settings.brand.colors.ground)) { this.settings.brand.colors = { ...DEFAULT_BRAND.colors }; await this.store.put('settings', 'main', this.settings); } if (!this.settings.look) { if (this.settings.brand.displayFont === 'Tajawal') this.settings.brand.displayFont = DEFAULT_BRAND.displayFont; this.settings.look = 2; await this.store.put('settings', 'main', this.settings); } }
     else {
-      this.settings = { id: 'main', secret: newSecret(), preview: this.opt.preview ?? true, brand: structuredClone(DEFAULT_BRAND), hidden: [], sessionMinutes: 120, branchChat: true, badWords: [], ads: [] };
+      this.settings = { id: 'main', look: 2, secret: newSecret(), preview: this.opt.preview ?? true, brand: structuredClone(DEFAULT_BRAND), hidden: [], sessionMinutes: 120, branchChat: true, badWords: [], ads: [] };
       await this.store.put('settings', 'main', this.settings);
     }
     const fill = (m: Map<string, any>, rows: any[]) => rows.forEach((r) => m.set(r.id, r));
@@ -424,7 +424,7 @@ export class Platform {
       const b = m.brand, c = b.colors ?? {}; for (const k of ['ground', 'surface', 'ink', 'accent', 'support'] as const) if (c[k] !== undefined) { need(/^#[0-9a-f]{6}$/i.test(c[k]), 'لون غير صحيح'); s.brand.colors[k] = c[k]; }
       if (b.name !== undefined) s.brand.name = cleanText(b.name, 30) || s.brand.name; if (b.welcome !== undefined) s.brand.welcome = cleanText(b.welcome, 90) || s.brand.welcome; if (b.tagline !== undefined) s.brand.tagline = cleanText(b.tagline, 30);
       for (const k of ['logo', 'mark'] as const) if (b[k] !== undefined) { const v = b[k]; need(v === '' || v === DEFAULT_BRAND[k] || (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 400_000), 'الشعار PNG أو JPG أو WebP بحجم أقل من 300KB'); s.brand[k] = v; }
-      if (b.displayFont !== undefined) { need(['Tajawal', 'Lalezar', 'Readex Pro Variable'].includes(b.displayFont) || /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/.test(b.displayFont) && b.displayFont.length < 700_000, 'ملف الخط غير صحيح'); s.brand.displayFont = b.displayFont; }
+      if (b.displayFont !== undefined) { need(['Thmanyah Sans Black', 'Thmanyah Serif Black', 'Tajawal', 'Lalezar', 'Readex Pro Variable'].includes(b.displayFont) || /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/.test(b.displayFont) && b.displayFont.length < 700_000, 'ملف الخط غير صحيح'); s.brand.displayFont = b.displayFont; }
     }
     if (m.sessionMinutes !== undefined) { need(isInt(m.sessionMinutes, 15, 720), 'المدة بين 15 و720 دقيقة'); s.sessionMinutes = m.sessionMinutes; } if (typeof m.branchChat === 'boolean') s.branchChat = m.branchChat;
     if (Array.isArray(m.badWords)) s.badWords = m.badWords.map((x: unknown) => cleanText(x, 30)).filter(Boolean).slice(0, 200);
