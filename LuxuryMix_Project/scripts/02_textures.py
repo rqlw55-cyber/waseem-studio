@@ -30,7 +30,7 @@ v=flat(crop(16,40,320,200,520),30);sv('velvet',tone(mirror(cv2.resize(v,None,fx=
 v=flat(crop(15,195,345,315,425),40);sv('velvet_big',tone(mirror(cv2.resize(v,None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC)),(134,34,54),1.))
 sl=flat(crop(17,90,250,640,600),40);sv('slate',tone(mirror(cv2.resize(sl,None,fx=1.5,fy=1.5)),(66,64,64),1.1))
 st=crop(8,40,120,540,760);st=flat(st,50);# horizontal brush
-st=cv2.resize(cv2.GaussianBlur(st,(0,0),sigmaX=6,sigmaY=.6),None,fx=2,fy=2);n=rng.normal(0,1,st.shape[:2]).astype(np.float32);n=cv2.GaussianBlur(n,(0,0),sigmaX=60,sigmaY=.7);st=st*(1+.05*n[...,None]/n.std());sv('steel',tone(mirror(st),(176,160,138),1.))
+st=cv2.resize(cv2.GaussianBlur(st,(0,0),sigmaX=6,sigmaY=.6),None,fx=2,fy=2);n=rng.normal(0,1,st.shape[:2]).astype(np.float32);n=cv2.GaussianBlur(n,(0,0),sigmaX=60,sigmaY=.7);st=st*(1+.05*n[...,None]/n.std());sv('steel',tone(mirror(st),(170,164,155),.38))
 fl=flat(crop(16,300,690,540,850),25);fl=mirror(cv2.resize(fl,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC))
 def tiles(rgb,n=2,px=1024):
     a=cv2.resize(tone(fl,rgb,.8),(px,px));t=px//n
@@ -115,7 +115,7 @@ for n,q in B.items():
     b_=cv2.resize(btn(*q),(384,384));sv('btn_'+n,b_)
     if n=='1':
         yy,xx=np.mgrid[0:384,0:384];r=np.hypot(xx-192,yy-192)/192;lum=b_.max(2);lit=np.clip((lum-105)/70,0,1)*(np.hypot(xx-186,yy-198)/192<.76)
-        lit=np.maximum(lit,cv2.GaussianBlur(lit,(0,0),12)*.6);on=b_*(1-.55*(r<.79))[...,None]+lit[...,None]*np.array([38,28,255]);sv('btn_1_on',on);sv('btn_1_glow',lit*255)
+        lit=np.maximum(lit,cv2.GaussianBlur(lit,(0,0),12)*.6);on=b_*(1-.6*(r<.79))[...,None]*(1-.95*lit[...,None])+lit[...,None]*np.array([22,20,255]);sv('btn_1_on',on);sv('btn_1_glow',lit*255)
 def ell(i,cx,cy,w,h,N=1024):
     M=np.float32([[N/w,0,N/2-cx*N/w],[0,N/h,N/2-cy*N/h]]);return cv2.warpAffine(L(i),M,(N,N),flags=cv2.INTER_CUBIC).astype(np.float32)
 be=ell(17,848.5,405.5,277,206);sv('bell_face',be+.5*(be-cv2.GaussianBlur(be,(0,0),4)))

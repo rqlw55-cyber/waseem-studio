@@ -293,7 +293,8 @@ d.build(FD)
 # room-1 perforated door: solid core + two really perforated skins (depth)
 RD=empty('MOVER_room1_door',(.615,FY1-.04,H1),'R1');w,h,z0=.905,1.98,.02
 core=Z('room_door_core','R1');core.box(-w,0,-.0125,.0125,z0,z0+h,'hole');
-for a,b_,c_,q in ((-w,-w+.004,z0,z0+h),(-.004,0,z0,z0+h),(-w,0,z0,z0+.004),(-w,0,z0+h-.004,z0+h)):core.box(a,b_,-.018,.018,c_,q,'doorcream')
+e=.0015  # rim proud of the skins on every side: no coplanar faces
+for a,b_,c_,q in ((-w-e,-w+.004,z0-e,z0+h+e),(-.004,e,z0-e,z0+h+e),(-w+.004,-.004,z0-e,z0+.004),(-w+.004,-.004,z0+h-.004,z0+h+e)):core.box(a,b_,-.0187,.0187,c_,q,'doorcream')
 for q in (1.80,1.52,.33):core.box(-.012,.022,.012,.024,q-.065,q+.065,'black');core.cyl((.004,.024,q-.065),.007,.13,'black',seg=10)
 core.build(RD)
 for tag,yy in (('front',.018),('back',-.0125)):

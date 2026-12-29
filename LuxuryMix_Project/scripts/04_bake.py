@@ -29,7 +29,7 @@ for o in objs:
         u=o.data.uv_layers.new(name='LM');o.data.uv_layers.active=u
         if n!='room_door_proxy':
             bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0016 if SZ.get(n,512)>=2048 else .006,area_weight=0,correct_aspect=True,scale_to_bounds=False);bpy.ops.object.mode_set(mode='OBJECT')
-            uv=np.empty(len(o.data.loops)*2,np.float32);u=o.data.uv_layers['LM'];u.data.foreach_get('uv',uv);np.save(f'{out}/{n}.uv.npy',uv)
+            uv=np.empty(len(o.data.loops)*2,np.float32);u=o.data.uv_layers['LM'];u.data.foreach_get('uv',uv);np.save(f'{out}/{n}.uv.npy',uv);np.save(f'{out}/{n}.cnt.npy',np.array([p.loop_total for p in o.data.polygons]))
     u=o.data.uv_layers['LM'];o.data.uv_layers.active=u
     N=max(64,int(SZ.get(n,512)*scale));im=bpy.data.images.new('LM_'+n,N,N,float_buffer=True,alpha=False)
     for m in o.data.materials:

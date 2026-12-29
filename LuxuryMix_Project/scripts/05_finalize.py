@@ -20,7 +20,7 @@ def gain(z,nt):
     if z not in gn:
         g=bpy.data.node_groups.new('EXPOSURE_'+z,'ShaderNodeTree');g.interface.new_socket('gain',in_out='OUTPUT',socket_type='NodeSocketFloat');v=g.nodes.new('ShaderNodeValue');v.name='V';v.outputs[0].default_value=GAIN[z];go=g.nodes.new('NodeGroupOutput');g.links.new(v.outputs[0],go.inputs[0]);gn[z]=g
     n=nt.nodes.new('ShaderNodeGroup');n.node_tree=gn[z];return n.outputs[0]
-SPEC={'steel':.30,'steel_d':.3,'ash':.4,'gold':.35}
+SPEC={'steel':.36,'steel_d':.3,'ash':.4,'gold':.35}
 def final(base,oname,lmimg):
     key=f'{base}@{oname}'
     m=bpy.data.materials.get(key)
