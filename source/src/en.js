@@ -519,6 +519,9 @@ export const EN = {
 
  // editor
  "تعذر الحفظ التلقائي. مساحة الجهاز ممتلئة غالبًا.": "Autosave failed. The device storage is probably full.",
+ "مساحة الجوال لا تكفي. احذف ملفات ثم حاول مرة ثانية.": "Not enough space on this phone. Delete some files and try again.",
+ "مساحة الجوال لا تكفي لحفظ الملف. تقدر تعدّل وتصدّر الآن، لكن لا تغلق التطبيق قبل التصدير.": "Not enough space to keep this file. You can edit and export now, but do not close the app before exporting.",
+ "المتصفح رفض حفظ الملف. تقدر تعدّل وتصدّر الآن، لكن لا تغلق التطبيق قبل التصدير.": "The browser refused to keep this file. You can edit and export now, but do not close the app before exporting.",
  "تعذر فتح {n} ملف: ": "Could not open {n} file(s): ",
  "الترميز غير مدعوم في هذا المتصفح": "this codec is not supported in this browser",
  "أضيف الملفات": "Adding files",
