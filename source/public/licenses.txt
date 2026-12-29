@@ -10,5 +10,6 @@ Thmanyah typeface - Thmanyah, used under its own licence as an embedded part of 
 
 Virtual studios: original 3D scenes made for this application.
 
-Editor music and sound effects: generated on the device by this application's own synthesiser. No third-party recordings.
+Editor music and two sound effects: generated on the device by this application's own synthesiser.
+Sound effects library (sfx/): CC0 1.0 Universal, no credit required. Sources: SFX Kit by Wyzowl; Kenney (kenney.nl); Ben Burnes; The Motion Monkey; 100 CC0 SFX and other OpenGameArt authors; Freesound authors via the CC0 part of FSD50K. Packaged by the npm packages @fastmotion/sfx 0.7.0, game-sound-effects 0.2.6 and media-cut-workbench-sounds-sfx 0.1.0. Levels were evened out and the files saved as MP3.
 Editor filters, effects, transitions, stickers and templates: original to this application. Emoji are drawn by the device's own font.

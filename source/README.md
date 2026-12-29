@@ -16,7 +16,7 @@ node tools/serve.mjs /tmp/site
 ```
 
 ## أين أجد ماذا
-- `editor/`: المحرر الرئيسي. `model.js` بيانات المشروع، `gl.js` و`engine.js` الرسم والتشغيل والتصدير، `audio.js` و`sound.worker.js` الصوت، `smart.js` الأدوات الذكية، `cloud.js` التفريغ والترجمة عبر Gemini، `panels.js` اللوحات، `catalog.js` الفلاتر والمؤثرات والقوالب.
+- `editor/`: المحرر الرئيسي. `model.js` بيانات المشروع، `gl.js` و`engine.js` الرسم والتشغيل والتصدير، `audio.js` و`sound.worker.js` الصوت، `smart.js` الأدوات الذكية، `cloud.js` التفريغ والترجمة عبر Gemini، `panels.js` اللوحات، `catalog.js` الفلاتر والمؤثرات والقوالب. `sfx.js` فهرس مكتبة المؤثرات، وملفاتها في `sfx/` بجذر المستودع (CC0).
 - `src/`: استوديو المتحدث والوحدات المشتركة. النصوص الإنجليزية في `src/en.js`.
 - `public/`: ملفات تُنسخ كما هي.
 
