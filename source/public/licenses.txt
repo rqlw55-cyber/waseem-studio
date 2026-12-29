@@ -9,3 +9,6 @@ RNNoise - BSD-3-Clause - Xiph.Org / Mozilla; WebAssembly build by Shiguredo, Apa
 Thmanyah typeface - Thmanyah, used under its own licence as an embedded part of this application. It may not be extracted or redistributed.
 
 Virtual studios: original 3D scenes made for this application.
+
+Editor music and sound effects: generated on the device by this application's own synthesiser. No third-party recordings.
+Editor filters, effects, transitions, stickers and templates: original to this application. Emoji are drawn by the device's own font.

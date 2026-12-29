@@ -1,7 +1,7 @@
 // Local persistence: IndexedDB. Originals are written once and never modified.
 let dbp;
 const open = () => dbp ||= new Promise((ok, no) => {
-  const r = indexedDB.open('waseem-studio', 1);
+  const r = indexedDB.open(typeof WS_DB === 'string' ? WS_DB : 'waseem-studio', 1);
   r.onupgradeneeded = () => { const d = r.result; for (const s of ['projects', 'media', 'chunks', 'cache', 'fonts', 'luts', 'kv']) d.createObjectStore(s); };
   r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); };
   r.onerror = () => no(r.error); r.onblocked = () => no(new Error('db blocked'));
