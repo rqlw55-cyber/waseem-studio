@@ -19,9 +19,10 @@ const tables = new WeakMap(), N = 240;
 export function speedAt(curve, x) { let i = 0; while (i < curve.length - 2 && x > curve[i + 1][0]) i++; const [a, u] = curve[i], [b, v] = curve[i + 1]; const k = clamp((x - a) / Math.max(1e-6, b - a), 0, 1); return Math.exp(lerp(Math.log(u), Math.log(v), k * k * (3 - 2 * k))); }
 function table(c) { let t = tables.get(c); if (!t) { t = new Float64Array(N + 1); for (let i = 1; i <= N; i++) t[i] = t[i - 1] + 1 / N / speedAt(c, (i - .5) / N); tables.set(c, t); } return t; }
 export const timed = it => it.m && it.out > it.in && it.freeze === undefined; // has a moving source
-export function len(it) { if (!timed(it)) return it.dur || 0; const s = it.out - it.in; return it.curve ? s * table(it.curve)[N] : s / (it.speed || 1); }
+export const played = it => { const s = it.out - it.in; return it.curve ? s * table(it.curve)[N] : s / (it.speed || 1); }; // a clip can be held past its end: on its last picture, or again from the start
+export function len(it) { return timed(it) ? played(it) + (it.hold || 0) : it.dur || 0; }
 export function srcAt(it, t) { // local timeline seconds → source seconds
-  if (it.freeze !== undefined) return it.freeze; if (!timed(it)) return 0; const s = it.out - it.in; let d;
+  if (it.freeze !== undefined) return it.freeze; if (!timed(it)) return 0; const s = it.out - it.in; let d; if (it.hold && it.again) t %= played(it);
   if (it.curve) { const T = table(it.curve), q = clamp(t / s, 0, T[N]); let a = 0, b = N; while (b - a > 1) { const m = a + b >> 1; if (T[m] <= q) a = m; else b = m; } d = (a + (q - T[a]) / Math.max(1e-9, T[b] - T[a])) / N * s; } else d = t * (it.speed || 1);
   d = clamp(d, 0, s); return it.rev ? it.out - d : it.in + d;
 }
@@ -39,7 +40,7 @@ export const all = p => [...p.main, ...p.layers, ...p.audio];
 export const find = (p, id) => all(p).find(i => i.id === id);
 export const listOf = (p, it) => p.main.includes(it) ? p.main : p.audio.includes(it) ? p.audio : p.layers;
 export const mainAt = (p, t) => { const S = starts(p); let i = p.main.length - 1; while (i > 0 && t < S[i] - 1e-6) i--; return i; };
-export const OVER = new Set(['video', 'image', 'color', 'region']), WRITE = new Set(['text', 'cap', 'sticker', 'draw']), GLOBAL = new Set(['fx', 'filter', 'adjust']);
+export const OVER = new Set(['video', 'image', 'color', 'region', 'scene']), WRITE = new Set(['text', 'cap', 'sticker', 'draw', 'gfx']), GLOBAL = new Set(['fx', 'filter', 'adjust']);
 
 // ---- keyframes: each point stores every animatable value of the item at that time
 const KP = ['x', 'y', 's', 'r', 'o', 'v'], MP = ['x', 'y', 'w', 'h', 'r'];
@@ -58,7 +59,7 @@ export function setProp(it, o, t, mask) { const put = q => { if (mask) Object.as
 // ---- edits
 export function split(p, it, t) { // t: timeline time
   const s = startOf(p, it), d = t - s, L = len(it); if (d < .06 || d > L - .06) return null; const b = clone(it); b.id = uid();
-  if (timed(it)) { const x = srcAt(it, d), u = (it.rev ? it.out - x : x - it.in) / (it.out - it.in); if (it.rev) { it.in = x; b.out = x; } else { it.out = x; b.in = x; } if (it.curve) { b.curve = cutCurve(it.curve, u, true); it.curve = cutCurve(it.curve, u, false); } } else { it.dur = d; b.dur = L - d; }
+  if (it.hold && timed(it) && d >= played(it) - .02) { it.hold = d - played(it); b.dur = L - d; delete b.hold; if (it.again) { b.out = Math.min(b.out, b.in + b.dur * (b.speed || 1)); b.hold = Math.max(0, L - d - played(b)); } else b.freeze = it.rev ? it.in : it.out; } else if (timed(it)) { delete it.hold; const x = srcAt(it, d), u = (it.rev ? it.out - x : x - it.in) / (it.out - it.in); if (it.rev) { it.in = x; b.out = x; } else { it.out = x; b.in = x; } if (it.curve) { b.curve = cutCurve(it.curve, u, true); it.curve = cutCurve(it.curve, u, false); } } else { it.dur = d; b.dur = L - d; }
   if (it.start !== undefined) b.start = t; it.tr = null; it.fadeOut = 0; b.fadeIn = 0; if (it.anim) { delete it.anim.out; delete b.anim.in; }
   if (it.kf?.length) { const st = state(b, d); b.kf = b.kf.filter(k => k.t >= d).map(k => ({ ...k, t: k.t - d })); if (b.kf.length && b.kf[0].t > .05) b.kf.unshift({ t: 0, e: 'linear', ...Object.fromEntries(KP.map(k => [k, st[k]])), ...(st.mask ? { mask: { ...st.mask } } : {}) }); it.kf = it.kf.filter(k => k.t <= d); for (const k of KP) b[k] = st[k]; }
   if (it.words) { b.words = it.words.filter(w => (w.a + w.b) / 2 >= d).map(w => ({ ...w, a: Math.max(0, w.a - d), b: w.b - d })); it.words = it.words.filter(w => (w.a + w.b) / 2 < d); it.text = it.words.map(w => w.t).join(' '); b.text = b.words.map(w => w.t).join(' '); }

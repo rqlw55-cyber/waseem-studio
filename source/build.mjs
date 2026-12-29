@@ -1,7 +1,7 @@
 // Builds the published site into the repository root (or OUT=dir). Models, fonts pack and wasm runtimes already live there and are left untouched.
 import { build } from 'esbuild'; import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto';
 const O = path.resolve(process.env.OUT || '..'), R = path.resolve('..');
-if (O !== R) { fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true }); for (const d of ['assets', 'models', 'mp', 'ort', 'studios', 'sfx']) fs.cpSync(`${R}/${d}`, `${O}/${d}`, { recursive: true }); }
+if (O !== R) { fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true }); for (const d of ['assets', 'models', 'mp', 'ort', 'studios', 'sfx', 'templates']) if (fs.existsSync(`${R}/${d}`)) fs.cpSync(`${R}/${d}`, `${O}/${d}`, { recursive: true }); }
 // One version for page, code and workers: a page never runs code cached from an earlier release
 const H = createHash('sha1'), walk = d => { for (const f of fs.readdirSync(d).sort()) { const p = `${d}/${f}`; fs.statSync(p).isDirectory() ? walk(p) : H.update(p).update(fs.readFileSync(p)); } }; ['editor', 'src', 'public'].forEach(walk); H.update(fs.readFileSync('build.mjs')).update(fs.readFileSync('package-lock.json')); const V = H.digest('hex').slice(0, 10), stamp = f => /^(app|studio)\.(js|css)$|^workers\/(dsp|asr|seg|sound)\.js$/.test(f) ? `${f}?v=${V}` : f;
 const common = { bundle: true, format: 'esm', target: ['safari16.4', 'chrome110'], minify: true, legalComments: 'none', logLevel: 'warning', loader: { '.wasm': 'binary' } };
