@@ -416,6 +416,7 @@ export const EN = {
  "يُنزَّل نموذج Whisper مرة واحدة (حوالي 82 MB) ثم يعمل على جهازك بلا إنترنت وبلا تكلفة. صوتك لا يغادر الجهاز.": "The Whisper model is downloaded once (about 82 MB), then works on your device offline at no cost. Your voice never leaves the device.",
  "تنزيل ومتابعة": "Download and continue",
  "أجهّز النموذج": "Preparing the model",
+ "توقف محرك التفريغ على هذا الجهاز. أغلق التطبيقات الثانية وحاول مرة أخرى، أو اكتب الكابشن يدويًا.": "The transcription engine stopped on this device. Close other apps and try again, or write the captions by hand.",
  "يبدأ بطيئًا على الأجهزة القديمة. أبقِ التطبيق مفتوحًا.": "Slow to start on older devices. Keep the app open.",
  "أفرّغ الكلام": "Transcribing",
  "لم أسمع كلامًا واضحًا في التسجيل": "No clear speech found in the recording",
