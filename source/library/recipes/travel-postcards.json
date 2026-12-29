@@ -1,0 +1,198 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": "depth",
+ "id": "travel-postcards",
+ "title": { "ar": "بطاقات سفر", "en": "Travel postcards" },
+ "desc": { "ar": "ثلاث وجهات كبطاقات بريدية على خلفية ضبابية", "en": "Three places as postcards over a soft backdrop" },
+ "kind": "video",
+ "ratio": "9:16",
+ "frames": 300,
+ "family": "travel",
+ "cats": [ "travel", "motion", "photo" ],
+ "tags": [ "سفر", "رحلة", "سياحة", "وجهات", "travel", "trip", "postcard" ],
+ "slots": [
+  {
+   "id": "bg",
+   "role": { "ar": "الخلفية", "en": "Backdrop" },
+   "accept": [ "image" ],
+   "start": 0,
+   "frames": 300,
+   "orient": "v",
+   "look": {
+    "adj": { "exp": -20 },
+    "keys": [
+     { "f": 0, "s": 1.05, "e": "linear" },
+     { "f": 300, "s": 1.18 } ] }, "sample": "desertv.jpg" },
+  {
+   "id": "a",
+   "role": { "ar": "الوجهة الأولى", "en": "Place 1" },
+   "accept": [ "image" ],
+   "start": 18,
+   "frames": 282,
+   "orient": "h",
+   "on": "layer",
+   "box": [ 0, 0, 0.74, 0.29 ],
+   "look": {
+    "keys": [
+     { "f": 0, "x": 1, "r": -20, "e": "out" },
+     { "f": 20, "x": 0, "r": -5, "e": "linear" },
+     { "f": 282, "x": 0, "r": -3, "s": 1.02 } ] }, "sample": "sea.jpg" },
+  {
+   "id": "b",
+   "role": { "ar": "الوجهة الثانية", "en": "Place 2" },
+   "accept": [ "image" ],
+   "start": 104,
+   "frames": 196,
+   "orient": "h",
+   "on": "layer",
+   "box": [ 0, 0.02, 0.74, 0.29 ],
+   "look": {
+    "keys": [
+     { "f": 0, "x": -1, "r": 16, "e": "out" },
+     { "f": 20, "x": 0, "r": 4, "e": "linear" },
+     { "f": 196, "x": 0, "r": 2.4, "s": 1.02 } ] }, "sample": "arch1.jpg" },
+  {
+   "id": "c",
+   "role": { "ar": "الوجهة الثالثة", "en": "Place 3" },
+   "accept": [ "image" ],
+   "start": 190,
+   "frames": 110,
+   "orient": "h",
+   "on": "layer",
+   "box": [ 0, 0, 0.74, 0.29 ],
+   "look": {
+    "keys": [
+     { "f": 0, "x": 1, "r": -12, "e": "out" },
+     { "f": 20, "x": 0, "r": -3, "e": "linear" },
+     { "f": 110, "x": 0, "r": -1.8, "s": 1.02 } ] }, "sample": "city.jpg" } ],
+ "layers": [
+  { "id": "bl", "type": "region", "region": "blur", "amt": 45, "start": 0, "end": 300, "s": 3 },
+  {
+   "id": "pa",
+   "type": "gfx",
+   "g": "paper",
+   "w": 860,
+   "h": 760,
+   "start": 18,
+   "end": 300,
+   "p": { "foot": 130, "sh": 90, "c": "#FBF7EE" },
+   "y": 0.028,
+   "keys": [
+    { "f": 0, "x": 1, "y": 0.028, "r": -20, "e": "out" },
+    { "f": 20, "x": 0, "y": 0.028, "r": -5, "e": "linear" },
+    { "f": 282, "x": 0, "y": 0.028, "r": -3, "s": 1.02 } ] },
+  { "id": "za", "type": "slot", "slot": "a" },
+  {
+   "id": "ta",
+   "type": "text",
+   "start": 32,
+   "end": 112,
+   "text": "{a}",
+   "y": 0.188,
+   "r": -5,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 64, "color": "#3A2A1E", "w": 0.66 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "pb",
+   "type": "gfx",
+   "g": "paper",
+   "w": 860,
+   "h": 760,
+   "start": 104,
+   "end": 300,
+   "p": { "foot": 130, "sh": 90, "c": "#FBF7EE" },
+   "y": 0.048,
+   "keys": [
+    { "f": 0, "x": -1, "y": 0.048, "r": 16, "e": "out" },
+    { "f": 20, "x": 0, "y": 0.048, "r": 4, "e": "linear" },
+    { "f": 196, "x": 0, "y": 0.048, "r": 2.4, "s": 1.02 } ] },
+  { "id": "zb", "type": "slot", "slot": "b" },
+  {
+   "id": "tb",
+   "type": "text",
+   "start": 118,
+   "end": 198,
+   "text": "{b}",
+   "y": 0.208,
+   "r": 4,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 64, "color": "#3A2A1E", "w": 0.66 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "pc",
+   "type": "gfx",
+   "g": "paper",
+   "w": 860,
+   "h": 760,
+   "start": 190,
+   "end": 300,
+   "p": { "foot": 130, "sh": 90, "c": "#FBF7EE" },
+   "y": 0.028,
+   "keys": [
+    { "f": 0, "x": 1, "y": 0.028, "r": -12, "e": "out" },
+    { "f": 20, "x": 0, "y": 0.028, "r": -3, "e": "linear" },
+    { "f": 110, "x": 0, "y": 0.028, "r": -1.8, "s": 1.02 } ] },
+  { "id": "zc", "type": "slot", "slot": "c" },
+  {
+   "id": "tc",
+   "type": "text",
+   "start": 204,
+   "end": 300,
+   "text": "{c}",
+   "y": 0.188,
+   "r": -3,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 64, "color": "#3A2A1E", "w": 0.66 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } },
+  {
+   "id": "h",
+   "type": "text",
+   "start": 6,
+   "end": 300,
+   "text": "{h}",
+   "y": -0.34,
+   "st": {
+    "font": "thmanyah-display",
+    "weight": 900,
+    "size": 120,
+    "color": "#FFFFFF",
+    "w": 0.84,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } } ],
+ "fields": [
+  {
+   "id": "h",
+   "type": "text",
+   "label": { "ar": "العنوان", "en": "Title" },
+   "value": { "ar": "من دفتر الطريق", "en": "From the road" }, "max": 40, "required": true },
+  {
+   "id": "a",
+   "type": "text",
+   "label": { "ar": "اسم الوجهة الأولى", "en": "Place 1" },
+   "value": { "ar": "خليج هادئ", "en": "A quiet bay" }, "max": 30 },
+  {
+   "id": "b",
+   "type": "text",
+   "label": { "ar": "اسم الوجهة الثانية", "en": "Place 2" },
+   "value": { "ar": "الرواق القديم", "en": "The old arcade" }, "max": 30 },
+  {
+   "id": "c",
+   "type": "text",
+   "label": { "ar": "اسم الوجهة الثالثة", "en": "Place 3" },
+   "value": { "ar": "ليل المدينة", "en": "City night" }, "max": 30 } ],
+ "audio": [
+  { "kind": "music", "id": "happy", "v": 0.7 },
+  { "kind": "sfx", "id": "swish", "at": 18, "v": 0.5 },
+  { "kind": "sfx", "id": "swish", "at": 104, "v": 0.5 },
+  { "kind": "sfx", "id": "swish", "at": 190, "v": 0.5 } ]
+}

@@ -1,0 +1,45 @@
+# مقترح غير مفعّل. لا يعمل إلا بعد نقله إلى .github/workflows في الفرع الرئيسي بموافقة صاحب المشروع.
+# Proposal only: scheduled jobs run from the default branch, so this file does nothing where it is.
+name: templates-refresh
+on:
+  schedule: [{ cron: '17 0 * * *' }] # 03:17 Riyadh
+  workflow_dispatch: { inputs: { dry_run: { description: 'Check only, publish nothing', type: boolean, default: true } } }
+concurrency: { group: templates-refresh, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium && sudo apt-get install -y ffmpeg
+        working-directory: source
+      - run: OUT="$RUNNER_TEMP/site" node build.mjs && node library/tools/render.mjs --site "$RUNNER_TEMP/site" --jobs 2
+        working-directory: source
+      - run: node library/tools/cycle.mjs --to ../site/templates ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry' || '' }}
+        working-directory: source
+        env: { YOUTUBE_API_KEY: '${{ secrets.YOUTUBE_API_KEY }}', TRENDS_REGION: SA }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: report, path: "source/library/report.json\nsource/library/pending/", if-no-files-found: ignore, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: templates, path: site/templates, retention-days: 3 }
+  publish:
+    needs: prepare
+    if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: templates-publish # add a required reviewer here to approve every release
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages }
+      - uses: actions/download-artifact@v4
+        with: { name: templates, path: templates }
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates; git diff --cached --quiet && exit 0
+          git commit -m "templates: refresh"; git push

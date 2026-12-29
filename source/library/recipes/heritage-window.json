@@ -1,0 +1,173 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": "depth",
+ "id": "heritage-window",
+ "title": { "ar": "شباك التراث", "en": "Heritage window" },
+ "desc": { "ar": "مشربية تنفتح لتكشف المكان خلفها", "en": "A lattice window opens onto the place behind it" },
+ "kind": "video",
+ "ratio": "9:16",
+ "frames": 240,
+ "family": "heritage",
+ "cats": [ "arabic", "docu", "travel", "motion" ],
+ "tags": [ "تراث", "مشربية", "نافذة", "قديم", "يمن", "نجد", "heritage", "window", "arabic" ],
+ "slots": [
+  {
+   "id": "p",
+   "role": { "ar": "صورة المكان", "en": "The place" },
+   "accept": [ "image", "video" ],
+   "start": 0,
+   "frames": 240,
+   "orient": "v",
+   "look": {
+    "keys": [
+     { "f": 0, "s": 1.22, "e": "out" },
+     { "f": 240, "s": 1.03 } ] }, "sample": "arch2.jpg" } ],
+ "layers": [
+  {
+   "id": "w0",
+   "type": "gfx",
+   "g": "shape",
+   "w": 545,
+   "h": 1930,
+   "start": 0,
+   "end": 100,
+   "p": { "c": "$c" },
+   "o": 0.35,
+   "keys": [
+    { "f": 0, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": 0.8, "s": 1.08 } ] },
+  {
+   "id": "l0",
+   "type": "gfx",
+   "g": "ornament",
+   "w": 520,
+   "h": 1900,
+   "start": 0,
+   "end": 100,
+   "p": { "form": "lattice", "c": "$c", "n": 5, "line": 16 },
+   "keys": [
+    { "f": 0, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": 0.8, "s": 1.08 } ] },
+  {
+   "id": "f0",
+   "type": "gfx",
+   "g": "shape",
+   "w": 545,
+   "h": 1930,
+   "start": 0,
+   "end": 100,
+   "p": { "c": "$c", "line": 44 },
+   "keys": [
+    { "f": 0, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": 0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": 0.8, "s": 1.08 } ] },
+  {
+   "id": "w1",
+   "type": "gfx",
+   "g": "shape",
+   "w": 545,
+   "h": 1930,
+   "start": 0,
+   "end": 100,
+   "p": { "c": "$c" },
+   "o": 0.35,
+   "keys": [
+    { "f": 0, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": -0.8, "s": 1.08 } ] },
+  {
+   "id": "l1",
+   "type": "gfx",
+   "g": "ornament",
+   "w": 520,
+   "h": 1900,
+   "start": 0,
+   "end": 100,
+   "p": { "form": "lattice", "c": "$c", "n": 5, "line": 16 },
+   "keys": [
+    { "f": 0, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": -0.8, "s": 1.08 } ] },
+  {
+   "id": "f1",
+   "type": "gfx",
+   "g": "shape",
+   "w": 545,
+   "h": 1930,
+   "start": 0,
+   "end": 100,
+   "p": { "c": "$c", "line": 44 },
+   "keys": [
+    { "f": 0, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 34, "x": -0.25, "s": 1, "e": "both" },
+    { "f": 96, "x": -0.8, "s": 1.08 } ] },
+  {
+   "id": "sh",
+   "type": "gfx",
+   "g": "shape",
+   "w": 1080,
+   "h": 900,
+   "start": 84,
+   "end": 240,
+   "p": { "c": "#1A0F08", "form": "fade" },
+   "y": 0.28,
+   "o": 0.82,
+   "anim": {
+    "in": { "id": "fade", "d": 20 } } },
+  {
+   "id": "t",
+   "type": "text",
+   "start": 96,
+   "end": 240,
+   "text": "{t}",
+   "y": 0.27,
+   "st": {
+    "font": "thmanyah-display",
+    "weight": 900,
+    "size": 140,
+    "color": "#FFFFFF",
+    "w": 0.84,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "blur", "d": 22 } } },
+  {
+   "id": "s",
+   "type": "text",
+   "start": 118,
+   "end": 240,
+   "text": "{s}",
+   "y": 0.39,
+   "st": {
+    "font": "thmanyah-text",
+    "weight": 500,
+    "size": 50,
+    "color": "#F6E3C4",
+    "w": 0.78,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } } ],
+ "fields": [
+  {
+   "id": "t",
+   "type": "text",
+   "label": { "ar": "العنوان", "en": "Title" },
+   "value": { "ar": "بيوت الطين", "en": "Houses of clay" }, "max": 36, "required": true },
+  {
+   "id": "s",
+   "type": "text",
+   "label": { "ar": "السطر الثاني", "en": "Second line" },
+   "value": { "ar": "جدران تحفظ الحكاية منذ أجيال", "en": "Walls that keep the story" }, "max": 80 },
+  {
+   "id": "c",
+   "type": "color",
+   "label": { "ar": "لون الخشب", "en": "Wood" }, "value": "#5B3820" } ],
+ "audio": [
+  { "kind": "music", "id": "orient", "v": 0.75 },
+  { "kind": "sfx", "id": "step", "at": 34, "v": 0.4 } ]
+}

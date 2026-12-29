@@ -1,0 +1,313 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": "depth",
+ "id": "docu-file",
+ "title": { "ar": "ملف وثائقي", "en": "Documentary file" },
+ "desc": { "ar": "صور في إطارات ورقية على شريط زمني ثم لقطة ختام", "en": "Paper-framed photos on a timeline, then a closing clip" },
+ "kind": "video",
+ "ratio": "16:9",
+ "frames": 540,
+ "family": "docu",
+ "cats": [ "docu", "cinema", "motion" ],
+ "tags": [ "وثائقي", "تاريخ", "توثيق", "سيرة", "documentary", "history", "archive" ],
+ "slots": [
+  {
+   "id": "p1",
+   "role": { "ar": "الصورة الأولى", "en": "First photo" },
+   "accept": [ "image" ],
+   "start": 6,
+   "frames": 128,
+   "orient": "h",
+   "on": "layer",
+   "box": [ 0.14, -0.05, 0.5313, 0.5926 ],
+   "look": {
+    "filt": { "id": "film", "amt": 70 },
+    "keys": [
+     { "f": 0, "x": 0, "y": 0.012, "r": -3.5, "s": 0.97, "e": "both" },
+     { "f": 128, "x": -0.02, "y": -0.012, "r": -1.9, "s": 1.06 } ],
+    "anim": {
+     "in": { "id": "fade", "d": 16 },
+     "out": { "id": "fade", "d": 14 } } }, "sample": "desert.jpg" },
+  {
+   "id": "p2",
+   "role": { "ar": "الصورة الثانية", "en": "Second photo" },
+   "accept": [ "image" ],
+   "start": 126,
+   "frames": 138,
+   "orient": "h",
+   "on": "layer",
+   "box": [ -0.14, -0.05, 0.5313, 0.5926 ],
+   "look": {
+    "filt": { "id": "film", "amt": 70 },
+    "keys": [
+     { "f": 0, "x": 0, "y": 0.012, "r": 1, "s": 0.97, "e": "both" },
+     { "f": 138, "x": 0.02, "y": -0.012, "r": 2.6, "s": 1.06 } ],
+    "anim": {
+     "in": { "id": "fade", "d": 16 },
+     "out": { "id": "fade", "d": 14 } } }, "sample": "arch1.jpg" },
+  {
+   "id": "p3",
+   "role": { "ar": "الصورة الثالثة", "en": "Third photo" },
+   "accept": [ "image" ],
+   "start": 256,
+   "frames": 144,
+   "orient": "h",
+   "on": "layer",
+   "box": [ 0.1, -0.05, 0.5313, 0.5926 ],
+   "look": {
+    "filt": { "id": "film", "amt": 70 },
+    "keys": [
+     { "f": 0, "x": 0, "y": 0.012, "r": -2.5, "s": 0.97, "e": "both" },
+     { "f": 144, "x": -0.02, "y": -0.012, "r": -0.9, "s": 1.06 } ],
+    "anim": {
+     "in": { "id": "fade", "d": 16 },
+     "out": { "id": "fade", "d": 14 } } }, "sample": "sea.jpg" },
+  {
+   "id": "end",
+   "role": { "ar": "مقطع الختام", "en": "Closing clip" },
+   "accept": [ "video", "image" ],
+   "start": 390,
+   "frames": 150,
+   "orient": "h",
+   "look": {
+    "filt": { "id": "najd", "amt": 60 },
+    "adj": { "exp": -16 },
+    "keys": [
+     { "f": 0, "s": 1.02, "e": "linear" },
+     { "f": 150, "s": 1.1 } ] }, "sample": "desert.jpg" } ],
+ "joins": [
+  { "from": "desk", "to": "end", "type": "dissolve", "frames": 18 } ],
+ "fields": [
+  {
+   "id": "title",
+   "type": "text",
+   "label": { "ar": "عنوان الملف", "en": "Title" },
+   "value": { "ar": "حكاية الطريق القديم", "en": "The old road" }, "max": 60, "required": true },
+  {
+   "id": "marks",
+   "type": "text",
+   "label": { "ar": "التواريخ (يفصل بينها |)", "en": "Dates (separate with |)" }, "value": "1932|1958|1985", "max": 60 },
+  {
+   "id": "c1",
+   "type": "text",
+   "label": { "ar": "تعليق الأولى", "en": "Caption 1" },
+   "value": { "ar": "قوافل تعبر الرمل", "en": "Caravans across the sand" }, "max": 70 },
+  {
+   "id": "c2",
+   "type": "text",
+   "label": { "ar": "تعليق الثانية", "en": "Caption 2" },
+   "value": { "ar": "أروقة المدينة القديمة", "en": "Arcades of the old town" }, "max": 70 },
+  {
+   "id": "c3",
+   "type": "text",
+   "label": { "ar": "تعليق الثالثة", "en": "Caption 3" },
+   "value": { "ar": "الميناء أول الصباح", "en": "The harbour at dawn" }, "max": 70 },
+  {
+   "id": "by",
+   "type": "text",
+   "label": { "ar": "سطر الختام", "en": "Closing line" },
+   "value": { "ar": "نص وإعداد: فريق التوثيق", "en": "Written by the archive team" }, "max": 70 } ],
+ "layers": [
+  {
+   "id": "desk",
+   "type": "color",
+   "on": "main",
+   "start": 0,
+   "end": 408,
+   "color": "#2B2018",
+   "box": [ 0, 0, 1, 1 ] },
+  {
+   "id": "lt",
+   "type": "gfx",
+   "g": "shape",
+   "w": 2300,
+   "h": 1500,
+   "start": 0,
+   "end": 396,
+   "p": { "c": "#6B4E35", "form": "circle" },
+   "x": 0.1,
+   "y": -0.2,
+   "o": 0.5,
+   "keys": [
+    { "f": 0, "x": 0.12, "y": -0.2, "o": 0.5 },
+    { "f": 396, "x": -0.12, "y": -0.2, "o": 0.5 } ],
+   "anim": {
+    "out": { "id": "fade", "d": 14 } } },
+  {
+   "id": "bl",
+   "type": "region",
+   "start": 0,
+   "end": 396,
+   "region": "blur",
+   "amt": 100,
+   "x": 0,
+   "y": 0,
+   "s": 3,
+   "anim": {
+    "out": { "id": "fade", "d": 14 } } },
+  {
+   "id": "pa",
+   "type": "gfx",
+   "g": "paper",
+   "w": 1094,
+   "h": 714,
+   "start": 6,
+   "end": 134,
+   "p": { "rough": 45, "sh": 80, "tape": 1 },
+   "keys": [
+    { "f": 0, "x": 0.14, "y": -0.038, "r": -3.5, "s": 0.97, "e": "both" },
+    { "f": 128, "x": 0.12, "y": -0.062, "r": -1.9, "s": 1.06 } ],
+   "anim": {
+    "in": { "id": "fade", "d": 16 },
+    "out": { "id": "fade", "d": 14 } } },
+  { "id": "z1", "type": "slot", "slot": "p1" },
+  {
+   "id": "pb",
+   "type": "gfx",
+   "g": "paper",
+   "w": 1094,
+   "h": 714,
+   "start": 126,
+   "end": 264,
+   "p": { "rough": 45, "sh": 80, "tape": 1 },
+   "keys": [
+    { "f": 0, "x": -0.14, "y": -0.038, "r": 1, "s": 0.97, "e": "both" },
+    { "f": 138, "x": -0.12, "y": -0.062, "r": 2.6, "s": 1.06 } ],
+   "anim": {
+    "in": { "id": "fade", "d": 16 },
+    "out": { "id": "fade", "d": 14 } } },
+  { "id": "z2", "type": "slot", "slot": "p2" },
+  {
+   "id": "pc",
+   "type": "gfx",
+   "g": "paper",
+   "w": 1094,
+   "h": 714,
+   "start": 256,
+   "end": 400,
+   "p": { "rough": 45, "sh": 80, "tape": 1 },
+   "keys": [
+    { "f": 0, "x": 0.1, "y": -0.038, "r": -2.5, "s": 0.97, "e": "both" },
+    { "f": 144, "x": 0.08, "y": -0.062, "r": -0.9, "s": 1.06 } ],
+   "anim": {
+    "in": { "id": "fade", "d": 16 },
+    "out": { "id": "fade", "d": 14 } } },
+  { "id": "z3", "type": "slot", "slot": "p3" },
+  {
+   "id": "tl",
+   "type": "gfx",
+   "g": "ruler",
+   "w": 1500,
+   "h": 170,
+   "start": 0,
+   "end": 396,
+   "p": {
+    "marks": "{marks}",
+    "at": [ 0, 126, 256 ], "size": 46 },
+   "y": 0.4,
+   "anim": {
+    "in": { "id": "fade", "d": 14 },
+    "out": { "id": "fade", "d": 12 } } },
+  {
+   "id": "c1",
+   "type": "text",
+   "start": 26,
+   "end": 122,
+   "text": "{c1}",
+   "x": -0.33,
+   "y": -0.02,
+   "st": {
+    "font": "thmanyah-text",
+    "weight": 700,
+    "size": 60,
+    "color": "#F3EEE2",
+    "w": 0.27,
+    "lh": 1.35,
+    "shadow": { "c": "#000000", "b": 20, "d": 0, "a": 0, "o": 0.6 } },
+   "fit": { "lines": 4, "min": 0.45 },
+   "anim": {
+    "in": { "id": "wipe", "d": 18 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "c2",
+   "type": "text",
+   "start": 148,
+   "end": 252,
+   "text": "{c2}",
+   "x": 0.33,
+   "y": -0.02,
+   "st": {
+    "font": "thmanyah-text",
+    "weight": 700,
+    "size": 60,
+    "color": "#F3EEE2",
+    "w": 0.27,
+    "lh": 1.35,
+    "shadow": { "c": "#000000", "b": 20, "d": 0, "a": 0, "o": 0.6 } },
+   "fit": { "lines": 4, "min": 0.45 },
+   "anim": {
+    "in": { "id": "wipe", "d": 18 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "c3",
+   "type": "text",
+   "start": 278,
+   "end": 386,
+   "text": "{c3}",
+   "x": -0.31,
+   "y": -0.02,
+   "st": {
+    "font": "thmanyah-text",
+    "weight": 700,
+    "size": 60,
+    "color": "#F3EEE2",
+    "w": 0.27,
+    "lh": 1.35,
+    "shadow": { "c": "#000000", "b": 20, "d": 0, "a": 0, "o": 0.6 } },
+   "fit": { "lines": 4, "min": 0.45 },
+   "anim": {
+    "in": { "id": "wipe", "d": 18 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "title",
+   "type": "text",
+   "start": 414,
+   "end": 540,
+   "text": "{title}",
+   "y": -0.03,
+   "st": {
+    "font": "thmanyah-display",
+    "weight": 900,
+    "size": 150,
+    "color": "#F8F1E2",
+    "w": 0.82,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "blur", "d": 26 } } },
+  {
+   "id": "by",
+   "type": "text",
+   "start": 446,
+   "end": 540,
+   "text": "{by}",
+   "y": 0.2,
+   "st": {
+    "font": "thmanyah-text",
+    "weight": 500,
+    "size": 44,
+    "color": "#E0C08A",
+    "w": 0.84,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } },
+  { "id": "gr", "type": "fx", "start": 0, "end": 540, "fx": "film", "amt": 16 } ],
+ "audio": [
+  { "kind": "music", "id": "cine", "v": 0.75 },
+  { "kind": "sfx", "id": "shutter", "at": 6, "v": 0.5 },
+  { "kind": "sfx", "id": "shutter", "at": 128, "v": 0.5 },
+  { "kind": "sfx", "id": "shutter", "at": 258, "v": 0.5 } ]
+}

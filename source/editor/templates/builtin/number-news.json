@@ -1,0 +1,186 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": null,
+ "id": "number-news",
+ "title": { "ar": "خبر في رقم", "en": "A number in the news" },
+ "desc": { "ar": "سؤال ثم رقم ثم توزيعه ثم مصدره", "en": "Question, number, breakdown, then the source" },
+ "kind": "video",
+ "ratio": "16:9",
+ "frames": 300,
+ "family": "number",
+ "cats": [ "motion", "design", "docu" ],
+ "tags": [ "رقم", "خبر", "إحصاء", "بيانات", "أخبار", "number", "stats", "news" ],
+ "slots": [
+  {
+   "id": "one",
+   "role": { "ar": "صورة الموضوع", "en": "Topic picture" },
+   "accept": [ "image" ],
+   "start": 0,
+   "frames": 162,
+   "orient": "h",
+   "look": {
+    "adj": { "exp": -26, "sat": -30 },
+    "keys": [
+     { "f": 0, "s": 1.02, "e": "linear" },
+     { "f": 162, "s": 1.12 } ] }, "sample": "city.jpg" },
+  {
+   "id": "two",
+   "role": { "ar": "صورة التوزيع", "en": "Second picture" },
+   "accept": [ "image" ],
+   "start": 150,
+   "frames": 150,
+   "orient": "h",
+   "look": {
+    "adj": { "exp": -40, "sat": -40 },
+    "keys": [
+     { "f": 0, "s": 1.12, "e": "linear" },
+     { "f": 150, "s": 1.03 } ] }, "sample": "sea.jpg" } ],
+ "joins": [
+  { "from": "one", "to": "two", "type": "dissolve", "frames": 12 } ],
+ "fields": [
+  {
+   "id": "q",
+   "type": "text",
+   "label": { "ar": "السؤال", "en": "Question" },
+   "value": { "ar": "كم زائرًا استقبل المهرجان هذا الموسم؟", "en": "How many people came to the festival this season?" }, "max": 110, "required": true },
+  {
+   "id": "n",
+   "type": "number",
+   "label": { "ar": "الرقم", "en": "Number" }, "value": 48250, "required": true },
+  {
+   "id": "u",
+   "type": "text",
+   "label": { "ar": "الوحدة", "en": "Unit" },
+   "value": { "ar": "زائر", "en": "visitors" }, "max": 22 },
+  {
+   "id": "s",
+   "type": "series",
+   "label": { "ar": "التوزيع (حتى 8)", "en": "Breakdown (up to 8)" },
+   "value": [
+    [ "الأول", 8200 ],
+    [ "الثاني", 11600 ],
+    [ "الثالث", 12900 ],
+    [ "الرابع", 15550 ] ] },
+  {
+   "id": "st",
+   "type": "text",
+   "label": { "ar": "عنوان التوزيع", "en": "Breakdown title" },
+   "value": { "ar": "حسب الأسبوع", "en": "By week" }, "max": 40 },
+  {
+   "id": "src",
+   "type": "text",
+   "label": { "ar": "المصدر", "en": "Source" },
+   "value": { "ar": "المصدر: بيانات توضيحية للمعاينة", "en": "Source: sample data for preview" }, "max": 90, "required": true },
+  {
+   "id": "a",
+   "type": "color",
+   "label": { "ar": "لون الإبراز", "en": "Accent" }, "value": "#F3B23C" } ],
+ "layers": [
+  {
+   "id": "v",
+   "type": "gfx",
+   "g": "shape",
+   "w": 1920,
+   "h": 1080,
+   "start": 0,
+   "end": 300,
+   "p": { "c": "#0B1220" }, "o": 0.62 },
+  {
+   "id": "q",
+   "type": "text",
+   "start": 4,
+   "end": 60,
+   "text": "{q}",
+   "st": {
+    "font": "thmanyah-display",
+    "weight": 900,
+    "size": 104,
+    "color": "#FFFFFF",
+    "w": 0.76,
+    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+   "fit": { "lines": 3, "min": 0.45 },
+   "anim": {
+    "in": { "id": "up", "d": 14 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "num",
+   "type": "gfx",
+   "g": "counter",
+   "w": 1700,
+   "h": 560,
+   "start": 60,
+   "end": 150,
+   "p": {
+    "value": "$n",
+    "suf": "{u}", "a": 4, "b": 58, "size": 300, "c": "#FFFFFF", "uc": "$a" },
+   "y": -0.01,
+   "anim": {
+    "in": { "id": "fade", "d": 6 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "st",
+   "type": "text",
+   "start": 150,
+   "end": 240,
+   "text": "{st}",
+   "y": -0.38,
+   "st": { "font": "thmanyah-sans", "weight": 900, "size": 62, "color": "$a", "w": 0.84 },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "ch",
+   "type": "gfx",
+   "g": "chart",
+   "w": 1300,
+   "h": 660,
+   "start": 150,
+   "end": 240,
+   "p": { "data": "$s", "a": 4, "b": 44, "c": "#8C97AB", "c2": "$a", "size": 42 },
+   "y": 0.07,
+   "anim": {
+    "in": { "id": "fade", "d": 8 },
+    "out": { "id": "fade", "d": 8 } } },
+  {
+   "id": "num2",
+   "type": "gfx",
+   "g": "counter",
+   "w": 900,
+   "h": 300,
+   "start": 240,
+   "end": 300,
+   "p": {
+    "value": "$n",
+    "from": 0,
+    "suf": "{u}", "a": 0, "b": 1, "size": 170, "c": "#FFFFFF", "uc": "$a" },
+   "y": -0.08,
+   "anim": {
+    "in": { "id": "fade", "d": 10 } } },
+  {
+   "id": "ln",
+   "type": "gfx",
+   "g": "shape",
+   "w": 160,
+   "h": 6,
+   "start": 240,
+   "end": 300,
+   "p": { "c": "$a", "grow": "center", "d": 14 }, "y": 0.13 },
+  {
+   "id": "src",
+   "type": "text",
+   "start": 240,
+   "end": 300,
+   "text": "{src}",
+   "y": 0.22,
+   "st": { "font": "thmanyah-text", "weight": 500, "size": 46, "color": "#FFFFFF", "w": 0.84 },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } } ],
+ "audio": [
+  { "kind": "music", "id": "tech", "v": 0.7 },
+  { "kind": "sfx", "id": "riser", "at": 60, "v": 0.35 },
+  { "kind": "sfx", "id": "ding", "at": 118, "v": 0.5 } ]
+}

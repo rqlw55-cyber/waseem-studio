@@ -1,0 +1,6 @@
+{
+ "note": "مثال للشكل فقط، لا يقرؤه النظام",
+ "items": [
+  { "topic": "اسم الموضوع", "source": "اسم المصدر العام", "url": "https://example.com/report", "region": "SA", "seen": "2026-01-01", "until": "2026-01-14", "lang": "ar", "signal": "تقرير منشور", "match": ["travel", "سفر"] }
+ ]
+}

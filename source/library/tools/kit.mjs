@@ -1,0 +1,12 @@
+// Short helpers for writing recipes. `write` checks a recipe with the app's own validator before saving it.
+import fs from 'fs'; import path from 'path'; import { validate } from '../../editor/templates/schema.js';
+export const DARK = '#0F1113', shadow = (c = '#000000', o = .7, b = 34) => ({ c, b, d: 0, a: 0, o });
+export const two = (ar, en) => ({ ar, en }); const F = 'thmanyah-';
+export const text = (id, t, start, end, o = {}) => { const { size = 90, font = 'sans', weight = 700, color = '#FFFFFF', w = .84, align, lh, sh, bg, stroke, grad, ls, lines = 2, min = .45, i = 'fade', di = 12, u = 'fade', du = 8, still, ...x } = o; return { id, type: 'text', start, end, text: t, ...x, st: { font: F + font, weight, size, color, w, ...(align && { align }), ...(lh && { lh }), ...(ls && { ls }), ...(sh && { shadow: sh === true ? shadow() : sh }), ...(bg && { bg }), ...(stroke && { stroke }), ...(grad && { grad }) }, fit: { lines, min }, ...(!still && { anim: { ...(i && { in: { id: i, d: di } }), ...(u && { out: { id: u, d: du } }) } }) }; };
+export const gfx = (id, g, w, h, start, end, p, o = {}) => ({ id, type: 'gfx', g, w, h, start, end, p, ...o }), rect = (id, w, h, start, end, c, o = {}, p = {}) => gfx(id, 'shape', w, h, start, end, { c, ...p }, o);
+export const fadeIO = (i, u) => ({ anim: { ...(i && { in: { id: 'fade', d: i } }), ...(u && { out: { id: 'fade', d: u } }) } });
+export const slot = (id, role, start, frames, o = {}) => ({ id, role, accept: ['image', 'video'], start, frames, orient: 'any', ...o }), pic = { accept: ['image'] }, vid = { accept: ['video'] };
+export const field = (id, label, value, o = {}) => ({ id, type: 'text', label, value, ...o }), colour = (id, label, value) => ({ id, type: 'color', label, value });
+export const zoom = (a, b, n, e = 'linear') => ({ keys: [{ f: 0, s: a, e }, { f: n, s: b }] });
+export const music = (id, v = .8, x = {}) => ({ kind: 'music', id, v, ...x }), sfx = (id, at, v = .6) => ({ kind: 'sfx', id, at, v });
+export function write(dir, R) { const o = { templateVersion: 2, revision: 1, fps: 30, tech: null, ...R }; if (o.kind === 'photo') o.frames = 30; try { validate(structuredClone(o)); } catch (e) { console.error('✗', o.id, e.message); process.exitCode = 1; return; } fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, o.id + '.json'), JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v, 1).replace(/\n\s+(?=[^{}\[\]]*[}\]])/g, ' ') + '\n'); console.log('✓', o.id); }

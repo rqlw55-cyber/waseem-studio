@@ -1,0 +1,135 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": null,
+ "id": "news-flash",
+ "title": { "ar": "خبر سريع", "en": "News flash" },
+ "desc": { "ar": "لقطتان مع شريط خبر وعنوان جانبي", "en": "Two shots with a news strap and headline" },
+ "kind": "video",
+ "ratio": "9:16",
+ "frames": 240,
+ "family": "news",
+ "cats": [ "docu", "motion", "titles" ],
+ "tags": [ "خبر", "عاجل", "أخبار", "تقرير", "news", "headline" ],
+ "slots": [
+  {
+   "id": "a",
+   "role": { "ar": "لقطة الخبر", "en": "News shot" },
+   "accept": [ "image", "video" ],
+   "start": 0,
+   "frames": 126,
+   "orient": "v",
+   "look": {
+    "keys": [
+     { "f": 0, "s": 1.02, "e": "linear" },
+     { "f": 126, "s": 1.12 } ] }, "sample": "arch2.jpg" },
+  {
+   "id": "b",
+   "role": { "ar": "لقطة ثانية", "en": "Second shot" },
+   "accept": [ "image", "video" ],
+   "start": 120,
+   "frames": 120,
+   "orient": "v",
+   "look": {
+    "keys": [
+     { "f": 0, "s": 1.12, "e": "linear" },
+     { "f": 120, "s": 1.03 } ] }, "sample": "cafe1.jpg" } ],
+ "joins": [
+  { "from": "a", "to": "b", "type": "slideR", "frames": 6 } ],
+ "layers": [
+  {
+   "id": "bx",
+   "type": "gfx",
+   "g": "shape",
+   "w": 1000,
+   "h": 430,
+   "start": 8,
+   "end": 240,
+   "p": { "c": "#FFFFFF", "r": 10 },
+   "y": 0.3,
+   "anim": {
+    "in": { "id": "left", "d": 12 } } },
+  {
+   "id": "st",
+   "type": "gfx",
+   "g": "shape",
+   "w": 330,
+   "h": 92,
+   "start": 14,
+   "end": 240,
+   "p": { "c": "$k", "r": 8 },
+   "x": 0.28,
+   "y": 0.186,
+   "anim": {
+    "in": { "id": "left", "d": 12 } } },
+  {
+   "id": "g",
+   "type": "text",
+   "start": 16,
+   "end": 240,
+   "text": "{g}",
+   "x": 0.28,
+   "y": 0.186,
+   "st": { "font": "thmanyah-sans", "weight": 900, "size": 50, "color": "#FFFFFF", "w": 0.28 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } },
+  {
+   "id": "t",
+   "type": "text",
+   "start": 20,
+   "end": 240,
+   "text": "{t}",
+   "y": 0.3,
+   "st": { "font": "thmanyah-sans", "weight": 900, "size": 72, "color": "#14161A", "w": 0.84, "align": "start", "lh": 1.25 },
+   "fit": { "lines": 3, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } },
+  {
+   "id": "tk",
+   "type": "gfx",
+   "g": "shape",
+   "w": 1080,
+   "h": 86,
+   "start": 24,
+   "end": 240,
+   "p": { "c": "$k" },
+   "y": 0.455,
+   "anim": {
+    "in": { "id": "up", "d": 12 } } },
+  {
+   "id": "s",
+   "type": "text",
+   "start": 30,
+   "end": 240,
+   "text": "{s}",
+   "y": 0.455,
+   "st": { "font": "thmanyah-sans", "weight": 700, "size": 40, "color": "#FFFFFF", "w": 0.92 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } } ],
+ "fields": [
+  {
+   "id": "g",
+   "type": "text",
+   "label": { "ar": "التصنيف", "en": "Tag" },
+   "value": { "ar": "محليات", "en": "Local" }, "max": 14 },
+  {
+   "id": "t",
+   "type": "text",
+   "label": { "ar": "عنوان الخبر", "en": "Headline" },
+   "value": { "ar": "افتتاح السوق القديم بعد ترميمه وعودة الحرفيين إليه", "en": "The old market reopens after restoration" }, "max": 110, "required": true },
+  {
+   "id": "s",
+   "type": "text",
+   "label": { "ar": "المصدر والتاريخ", "en": "Source and date" },
+   "value": { "ar": "المصدر: مثال للمعاينة", "en": "Source: preview sample" }, "max": 60 },
+  {
+   "id": "k",
+   "type": "color",
+   "label": { "ar": "لون الشريط", "en": "Strap" }, "value": "#C6322B" } ],
+ "audio": [
+  { "kind": "music", "id": "tech", "v": 0.6 },
+  { "kind": "sfx", "id": "whoosh", "at": 8, "v": 0.5 } ]
+}

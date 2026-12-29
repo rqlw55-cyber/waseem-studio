@@ -1,6 +1,6 @@
 # Original sample pictures for the template previews, rendered with Blender Cycles. Usage: python samples.py OUT [name ...]
 import bpy, sys, math, random, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 OUT = sys.argv[1]; WANT = sys.argv[2:]; os.makedirs(OUT, exist_ok=True); random.seed(7)
 def reset(w, h, sam=72, alpha=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = sam; s.cycles.use_denoising = True; s.cycles.max_bounces = 7
@@ -75,9 +75,10 @@ def cafe_room(l0=True, chairs=True):
         for a in (.6, 3.4): cx, cy = x + math.cos(a) * .66, y + math.sin(a) * .66; cyl((cx, cy, .46), .2, .05, WOOD('7a4c2c', 'a8744a'), .02); [cyl((cx + math.cos(q) * .14, cy + math.sin(q) * .14, .22), .015, .45, mat('1c1c1e', .4, .8), 0) for q in (0, 1.57, 3.14, 4.71)]
     plant((-2.9, 3.1, 0), 1.2, mat('d8cbb8', .7), mat('3d6b3a', .45, bump=.1)); plant((2.7, 3.3, 0), .95, mat('b5613c', .8), mat('4a7a40', .45, bump=.1))
 def ball(l, r=.11):
-    o = sph(l, r, mat('f4f4f2', .35, coat=.3)); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=(0, 0, 0)); I = [v.co.copy() for v in bpy.context.object.data.vertices]; bpy.data.objects.remove(bpy.context.object)
-    k = mat('15171a', .35, coat=.3)
-    for p in I: q = Vector((p.x * math.cos(.5) - p.z * math.sin(.5), p.y, p.x * math.sin(.5) + p.z * math.cos(.5))).normalized(); bpy.ops.mesh.primitive_circle_add(vertices=5, radius=r * .36, fill_type='NGON', location=Vector(l) + q * r * .945); c = bpy.context.object; c.rotation_euler = q.to_track_quat('Z', 'Y').to_euler(); fin(c, k, False); m = c.modifiers.new('x', 'SOLIDIFY'); m.thickness = r * .12
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); I = [v.co.copy() for v in bpy.context.object.data.vertices]; bpy.data.objects.remove(bpy.context.object); R = Matrix.Rotation(.5, 3, 'Y') @ Matrix.Rotation(.35, 3, 'X')
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=360, ring_count=180, radius=r, location=l); o = fin(bpy.context.object, mat('f4f4f2', .35, coat=.3)); o.data.materials.append(mat('15171a', .35, coat=.3)); o.data.materials.append(mat('8c9094', .6)); C = [((R @ p).normalized(), (R @ min((x for x in I if x is not p), key=lambda x: (x - p).length)).normalized()) for p in I]
+    for f in o.data.polygons:
+        d = f.center.normalized(); q, n = max(C, key=lambda c: c[0].dot(d)); u = (n - q * n.dot(q)).normalized(); w = q.cross(u); a = math.atan2(d.dot(w), d.dot(u)); k = (a + math.pi / 5) % (math.pi * 2 / 5) - math.pi / 5; e = math.acos(min(1, d.dot(q))) * math.cos(math.pi / 5 - abs(k)) ; f.material_index = 1 if e < .3 else 2 if abs(k) < .035 / max(.2, math.sin(e)) * .4 else 0
 def pitch(lines=True, n=26000, R=5, y0=-2):
     ground(mat('2f6b2a', .9, c2='3f8436', sc=.7)); bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=.006, depth=.07, location=(0, 0, -5)); b = fin(bpy.context.object, mat('4c9a3e', .6)); V = []; F = []; k = 0
     for i in range(n): x, y = random.uniform(-R, R), y0 + random.random() ** 1.6 * 9; a = random.uniform(0, 6.3); t = .025; h = random.uniform(.03, .06); w = .004; dx, dy = math.cos(a) * w, math.sin(a) * w; V += [(x - dx, y - dy, 0), (x + dx, y + dy, 0), (x + random.uniform(-t, t), y + random.uniform(-t, t), h)]; F.append((k, k + 1, k + 2)); k += 3
@@ -140,9 +141,9 @@ def serum():
     bpy.ops.mesh.primitive_cylinder_add(radius=.434, depth=.56, location=(0, 0, .55), vertices=128); fin(bpy.context.object, mat('f6f0e6', .55)); [box((0, -.436, z), (w, .006, .02), mat('3a2a1e', .6), 0) for z, w in ((.7, .3), (.62, .2), (.42, .26), (.37, .18))]; area((-2.4, -2, 2.6), (0, 0, .8), 170, 1, (1, .97, .92)); area((2.6, .4, 2), (0, 0, .8), 120, .7); cam((0, -5.6, 1.25), (0, 0, .95), 70); shot('serum', True)
 def dune(x, y): return 3.2 * abs(N.noise(Vector((x * .045 + 3, y * .07, 0)))) ** .7 * (1 if y > -14 else .5) + 1.3 * N.noise(Vector((x * .13, y * .16, 4))) + .035 * math.sin(y * 5 + 3 * N.noise(Vector((x * .3, y * .3, 0))))
 @d
-def desert(): reset(1600, 900); sky(9, .32, 60); terrain(dune, mat('c98a4e', .95, c2='dba066', sc=40, bump=.25), 80, 420); sun(11, 62, 4.6, (1, .72, .45), .8); cam((0, -17, 5.4), (4, 10, 2.6), 34); shot('desert')
+def desert(): reset(1600, 900); sky(9, .32, 60); ground(mat('d2a878', 1), -1, 9000); terrain(dune, mat('c98a4e', .95, c2='dba066', sc=40, bump=.25), 80, 420); sun(11, 62, 4.6, (1, .72, .45), .8); cam((0, -17, 5.4), (4, 10, 2.6), 34); shot('desert')
 @d
-def desertv(): reset(900, 1600); sky(9, .32, 60); terrain(dune, mat('c98a4e', .95, c2='dba066', sc=40, bump=.25), 80, 420); sun(11, 62, 4.6, (1, .72, .45), .8); box((6, 4, 5.6), (1.1, .5, .5), mat('5a3a22', .9), .15); cam((2, -16, 6.5), (5, 10, 3.5), 40); shot('desertv')
+def desertv(): reset(900, 1600); sky(9, .32, 60); ground(mat('d2a878', 1), -1, 9000); terrain(dune, mat('c98a4e', .95, c2='dba066', sc=40, bump=.25), 80, 420); sun(11, 62, 4.6, (1, .72, .45), .8); box((6, 4, 5.6), (1.1, .5, .5), mat('5a3a22', .9), .15); cam((2, -16, 6.5), (5, 10, 3.5), 40); shot('desertv')
 @d
 def sea():
     reset(1600, 900); sky(16, .34, 200); w = mat('1f5f78', .08, bump=.55, sc=9, stretch=(1, 2.6, 1)); terrain(lambda x, y: .18 * math.sin(x * .5 + y * .9) + .22 * N.noise(Vector((x * .4, y * .7, 0))), w, 90, 260); R = mat('6d5a4c', .95, c2='8b7563', sc=3, bump=.8); random.seed(12)

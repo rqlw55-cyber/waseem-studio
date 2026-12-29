@@ -1,0 +1,93 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": null,
+ "id": "quote-card",
+ "title": { "ar": "اقتباس", "en": "Quote card" },
+ "desc": { "ar": "اقتباس كبير على ورق ناعم مع صورة صاحبه", "en": "A large quote with a small portrait" },
+ "kind": "photo",
+ "ratio": "1:1",
+ "family": "quote",
+ "cats": [ "design", "arabic" ],
+ "tags": [ "اقتباس", "حكمة", "مقولة", "عبارة", "quote", "saying" ],
+ "bg": { "type": "color", "color": "$c" },
+ "slots": [
+  {
+   "id": "p",
+   "role": { "ar": "صورة صغيرة", "en": "Small picture" },
+   "accept": [ "image" ],
+   "start": 0,
+   "frames": 30,
+   "orient": "sq",
+   "optional": true,
+   "on": "layer",
+   "box": [ 0.34, 0.345, 0.14, 0.14 ],
+   "look": {
+    "mask": { "type": "circle", "x": 0, "y": 0, "w": 1, "h": 1, "r": 0, "f": 0 } }, "sample": "desert.jpg" } ],
+ "layers": [
+  {
+   "id": "bar",
+   "type": "gfx",
+   "g": "shape",
+   "w": 26,
+   "h": 640,
+   "start": 0,
+   "end": 30,
+   "p": { "c": "$k", "r": 13 }, "x": 0.43, "y": -0.06 },
+  {
+   "id": "q",
+   "type": "text",
+   "start": 0,
+   "end": 30,
+   "text": "”",
+   "x": -0.33,
+   "y": -0.26,
+   "o": 0.3,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 420, "color": "$k", "w": 0.4 },
+   "fit": { "lines": 2, "min": 0.45 } },
+  {
+   "id": "t",
+   "type": "text",
+   "start": 0,
+   "end": 30,
+   "text": "{t}",
+   "x": -0.03,
+   "y": -0.06,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 92, "color": "$i", "w": 0.8, "align": "start", "lh": 1.45 },
+   "fit": { "lines": 5, "min": 0.4 } },
+  { "id": "z", "type": "slot", "slot": "p" },
+  {
+   "id": "n",
+   "type": "text",
+   "start": 0,
+   "end": 30,
+   "text": "{n}",
+   "x": -0.1,
+   "y": 0.345,
+   "st": { "font": "thmanyah-sans", "weight": 700, "size": 42, "color": "$i", "w": 0.66, "align": "start" },
+   "fit": { "lines": 2, "min": 0.45 } } ],
+ "fields": [
+  {
+   "id": "t",
+   "type": "text",
+   "label": { "ar": "الاقتباس", "en": "Quote" },
+   "value": { "ar": "الطريق الطويل يقصر حين يكون الرفيق طيّبًا", "en": "A long road is short in good company" }, "max": 180, "required": true },
+  {
+   "id": "n",
+   "type": "text",
+   "label": { "ar": "المصدر", "en": "By" },
+   "value": { "ar": "مثل متداول", "en": "A common saying" }, "max": 60 },
+  {
+   "id": "c",
+   "type": "color",
+   "label": { "ar": "الخلفية", "en": "Background" }, "value": "#F2EBDD" },
+  {
+   "id": "k",
+   "type": "color",
+   "label": { "ar": "الإبراز", "en": "Accent" }, "value": "#C2563A" },
+  {
+   "id": "i",
+   "type": "color",
+   "label": { "ar": "الكتابة", "en": "Text" }, "value": "#26211C" } ], "frames": 30
+}

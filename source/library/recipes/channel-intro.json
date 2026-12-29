@@ -1,0 +1,130 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": null,
+ "id": "channel-intro",
+ "title": { "ar": "مقدمة قناة", "en": "Channel intro" },
+ "desc": { "ar": "أشكال تتجمع على اسم القناة في أربع ثوانٍ", "en": "Shapes gather around the channel name in four seconds" },
+ "kind": "video",
+ "ratio": "16:9",
+ "frames": 120,
+ "family": "intro",
+ "cats": [ "titles", "motion", "design" ],
+ "tags": [ "مقدمة", "انترو", "قناة", "يوتيوب", "intro", "channel", "opener" ],
+ "slots": [
+  {
+   "id": "l",
+   "role": { "ar": "الشعار", "en": "Logo" },
+   "accept": [ "image" ],
+   "start": 30,
+   "frames": 90,
+   "orient": "any",
+   "optional": true,
+   "logo": true,
+   "on": "layer",
+   "fit": "contain",
+   "box": [ 0, -0.27, 0.16, 0.2 ],
+   "look": {
+    "anim": {
+     "in": { "id": "pop", "d": 12 } } } } ],
+ "layers": [
+  {
+   "id": "bg",
+   "type": "color",
+   "on": "main",
+   "start": 0,
+   "end": 120,
+   "color": "$c",
+   "box": [ 0, 0, 1, 1 ] },
+  {
+   "id": "a",
+   "type": "gfx",
+   "g": "shape",
+   "w": 2100,
+   "h": 300,
+   "start": 0,
+   "end": 120,
+   "p": { "c": "$k" },
+   "r": -18,
+   "keys": [
+    { "f": 0, "x": 1.4, "y": -0.5, "r": -18, "e": "out" },
+    { "f": 22, "x": 0, "y": 0, "r": -18, "e": "both" },
+    { "f": 44, "x": 0, "y": 0.52, "r": 0 } ] },
+  {
+   "id": "b",
+   "type": "gfx",
+   "g": "shape",
+   "w": 2100,
+   "h": 200,
+   "start": 0,
+   "end": 120,
+   "p": { "c": "$d" },
+   "r": -18,
+   "keys": [
+    { "f": 0, "x": -1.4, "y": 0.5, "r": -18, "e": "out" },
+    { "f": 26, "x": 0, "y": 0.04, "r": -18, "e": "both" },
+    { "f": 46, "x": 0, "y": -0.52, "r": 0 } ] },
+  {
+   "id": "c",
+   "type": "gfx",
+   "g": "shape",
+   "w": 760,
+   "h": 760,
+   "start": 16,
+   "end": 120,
+   "p": { "c": "$k", "form": "arc", "line": 22, "sweep": 0.7, "grow": "sweep", "d": 40 },
+   "o": 0.22,
+   "anim": {
+    "in": { "id": "zoomin", "d": 16 } } },
+  { "id": "z", "type": "slot", "slot": "l" },
+  {
+   "id": "n",
+   "type": "text",
+   "start": 34,
+   "end": 120,
+   "text": "{n}",
+   "y": 0.02,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 230, "color": "#FFFFFF", "w": 0.84 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "zoomout", "d": 14 } } },
+  {
+   "id": "s",
+   "type": "text",
+   "start": 56,
+   "end": 120,
+   "text": "{s}",
+   "y": 0.2,
+   "st": { "font": "thmanyah-sans", "weight": 500, "size": 54, "color": "$k", "w": 0.84 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "fade", "d": 12 } } } ],
+ "fields": [
+  {
+   "id": "n",
+   "type": "text",
+   "label": { "ar": "اسم القناة", "en": "Channel name" },
+   "value": { "ar": "حكايات تقنية", "en": "Tech tales" }, "max": 26, "required": true },
+  {
+   "id": "s",
+   "type": "text",
+   "label": { "ar": "الوصف", "en": "Tagline" },
+   "value": { "ar": "حلقة جديدة كل خميس", "en": "New episode every Thursday" }, "max": 50 },
+  {
+   "id": "c",
+   "type": "color",
+   "label": { "ar": "الخلفية", "en": "Background" }, "value": "#14161C" },
+  {
+   "id": "k",
+   "type": "color",
+   "label": { "ar": "اللون الأول", "en": "Colour 1" }, "value": "#D1FE17" },
+  {
+   "id": "d",
+   "type": "color",
+   "label": { "ar": "اللون الثاني", "en": "Colour 2" }, "value": "#5B6CFF" } ],
+ "audio": [
+  { "kind": "sfx", "id": "whoosh", "at": 0, "v": 0.6 },
+  { "kind": "sfx", "id": "hit", "at": 34, "v": 0.7 },
+  { "kind": "music", "id": "tech", "v": 0.5 } ]
+}

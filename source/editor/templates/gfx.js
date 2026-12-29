@@ -3,7 +3,7 @@ import { clamp, lerp } from '../../src/util.js'; import { GFX, defaults } from '
 const D = {}, sans = '"thmanyah-sans","Noto Color Emoji",sans-serif', o3 = k => 1 - (1 - k) ** 3, io = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const P = it => ({ ...(D[it.g] ||= defaults(GFX[it.g])), ...it.p }), seg = (t, a, b) => clamp((t - a) / Math.max(1e-4, b - a), 0, 1), rtl = s => /[\u0590-\u08FF]/.test(s);
 const arab = s => s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g, '٬').replace(/\./g, '٫');
-export const fmtNum = (v, dec = 0, digits = 'latn') => { const s = Math.abs(v).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, (m, o, w) => w.indexOf('.') >= 0 && o > w.indexOf('.') ? '' : ','), r = (v < 0 && +s.replace(/,/g, '') ? '-' : '') + s; return digits === 'arab' ? arab(r) : r; };
+export const fmtNum = (v, dec = 0, digits = 'latn') => { const s = Math.abs(v).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, (m, _, o, w) => w.indexOf('.') >= 0 && o > w.indexOf('.') ? '' : ','), r = (v < 0 && +s.replace(/,/g, '') ? '-' : '') + s; return digits === 'arab' ? arab(r) : r; };
 export const counterAt = (it, t) => { const p = P(it), k = seg(t, p.a, p.b); return k >= 1 ? p.value : lerp(p.from, p.value, o3(k)); };
 export const wordTimes = (it, L) => { const p = P(it), W = p.text.split(/\s+/).filter(Boolean), T = p.times; return W.map((w, i) => ({ w, t: T[i] ?? (T.length ? T.at(-1) + (i - T.length + 1) * .35 : i * Math.max(.12, Math.min(.45, (L || it.dur) * .7 / W.length))) })); };
 // text that must fit a width: shrinks, never cuts

@@ -1,0 +1,49 @@
+{
+ "items": [
+  {
+   "id": "ph-marble_01",
+   "file": "assets/ph-marble_01.jpg",
+   "name": "Marble 01",
+   "author": "Rob Tuytel",
+   "source": "Poly Haven",
+   "page": "https://polyhaven.com/a/marble_01",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "commercial": true,
+   "attribution": "not required, given anyway",
+   "sha256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48",
+   "bytes": 1269188,
+   "added": "2026-12-29"
+  },
+  {
+   "id": "ph-wood_table_001",
+   "file": "assets/ph-wood_table_001.jpg",
+   "name": "Wood Table 001",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "source": "Poly Haven",
+   "page": "https://polyhaven.com/a/wood_table_001",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "commercial": true,
+   "attribution": "not required, given anyway",
+   "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096",
+   "bytes": 924532,
+   "added": "2026-12-29"
+  },
+  {
+   "id": "ph-brown_leather",
+   "file": "assets/ph-brown_leather.jpg",
+   "name": "Brown Leather",
+   "author": "Rob Tuytel",
+   "source": "Poly Haven",
+   "page": "https://polyhaven.com/a/brown_leather",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "commercial": true,
+   "attribution": "not required, given anyway",
+   "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8",
+   "bytes": 2137518,
+   "added": "2026-12-29"
+  }
+ ]
+}

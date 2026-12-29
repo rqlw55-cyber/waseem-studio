@@ -1,0 +1,72 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": "3d",
+ "id": "box-reveal",
+ "title": { "ar": "علبة المنتج", "en": "Box reveal" },
+ "desc": { "ar": "علبة ثلاثية الأبعاد تدور لتعرض واجهتها وجانبها", "en": "A 3D box turns to show its front and side" },
+ "kind": "video",
+ "ratio": "1:1",
+ "frames": 180,
+ "engine": 2,
+ "family": "app",
+ "cats": [ "3d", "ads", "motion" ],
+ "tags": [ "علبة", "منتج", "تغليف", "متجر", "box", "package", "product" ],
+ "slots": [
+  {
+   "id": "f",
+   "role": { "ar": "تصميم الواجهة", "en": "Front artwork" },
+   "accept": [ "image" ], "start": 0, "frames": 180, "orient": "v", "on": "scene", "scene": "bx", "sample": "pack_front.png" },
+  {
+   "id": "s",
+   "role": { "ar": "تصميم الجانب", "en": "Side artwork" },
+   "accept": [ "image" ], "start": 0, "frames": 180, "orient": "v", "on": "scene", "scene": "bx", "sample": "pack_side.png" } ],
+ "layers": [
+  {
+   "id": "bx",
+   "type": "scene",
+   "on": "main",
+   "start": 0,
+   "end": 180,
+   "scene": "carton",
+   "p": {
+    "c": "$c",
+    "ring": "$k",
+    "cam": [
+     { "f": 0, "yaw": -58, "pitch": 12, "dist": 6.2, "y": 1.1, "fov": 36, "e": "both" },
+     { "f": 80, "yaw": 24, "pitch": 9, "dist": 5.4, "y": 1.12, "fov": 36, "e": "both" },
+     { "f": 170, "yaw": 34, "pitch": 8, "dist": 5.5, "y": 1.12, "fov": 36 } ] } },
+  {
+   "id": "t",
+   "type": "text",
+   "start": 84,
+   "end": 180,
+   "text": "{t}",
+   "y": 0.4,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 104, "color": "$i", "w": 0.84 },
+   "fit": { "lines": 1, "min": 0.45 },
+   "anim": {
+    "in": { "id": "up", "d": 12 } } } ],
+ "fields": [
+  {
+   "id": "t",
+   "type": "text",
+   "label": { "ar": "اسم المنتج", "en": "Product" },
+   "value": { "ar": "قهوة الضحى", "en": "Duha coffee" }, "max": 30, "required": true },
+  {
+   "id": "c",
+   "type": "color",
+   "label": { "ar": "الخلفية", "en": "Background" }, "value": "#D8CDBE" },
+  {
+   "id": "k",
+   "type": "color",
+   "label": { "ar": "لون القاعدة", "en": "Base" }, "value": "#B4472E" },
+  {
+   "id": "i",
+   "type": "color",
+   "label": { "ar": "لون الكتابة", "en": "Text" }, "value": "#2A1B14" } ],
+ "audio": [
+  { "kind": "music", "id": "lofi", "v": 0.7 },
+  { "kind": "sfx", "id": "whoosh", "at": 10, "v": 0.4 } ]
+}

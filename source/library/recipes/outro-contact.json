@@ -1,0 +1,96 @@
+{
+ "templateVersion": 2,
+ "revision": 1,
+ "fps": 30,
+ "tech": null,
+ "id": "outro-contact",
+ "title": { "ar": "ختام وتواصل", "en": "Contact outro" },
+ "desc": { "ar": "لقطة هادئة مع حساباتك وأوقاتك", "en": "A calm closing shot with your contacts" },
+ "kind": "video",
+ "ratio": "9:16",
+ "frames": 180,
+ "family": "intro",
+ "cats": [ "titles", "ads" ],
+ "tags": [ "ختام", "خاتمة", "تواصل", "حسابات", "outro", "contact", "follow" ],
+ "slots": [
+  {
+   "id": "p",
+   "role": { "ar": "لقطة الختام", "en": "Closing shot" },
+   "accept": [ "image", "video" ],
+   "start": 0,
+   "frames": 180,
+   "orient": "v",
+   "look": {
+    "adj": { "exp": -30 },
+    "keys": [
+     { "f": 0, "s": 1.1, "e": "out" },
+     { "f": 180, "s": 1 } ] }, "sample": "cafe1.jpg" } ],
+ "layers": [
+  { "id": "bl", "type": "region", "region": "blur", "amt": 30, "start": 0, "end": 180, "s": 3 },
+  {
+   "id": "cd",
+   "type": "gfx",
+   "g": "shape",
+   "w": 900,
+   "h": 960,
+   "start": 6,
+   "end": 180,
+   "p": { "c": "$c", "r": 56 },
+   "y": 0.02,
+   "o": 0.86,
+   "anim": {
+    "in": { "id": "up", "d": 16 } } },
+  {
+   "id": "t",
+   "type": "text",
+   "start": 18,
+   "end": 180,
+   "text": "{t}",
+   "y": -0.15,
+   "st": { "font": "thmanyah-display", "weight": 900, "size": 110, "color": "#FFFFFF", "w": 0.72 },
+   "fit": { "lines": 2, "min": 0.45 },
+   "anim": {
+    "in": { "id": "up", "d": 12 } } },
+  {
+   "id": "ln",
+   "type": "gfx",
+   "g": "shape",
+   "w": 180,
+   "h": 8,
+   "start": 30,
+   "end": 180,
+   "p": { "c": "$k", "grow": "center", "d": 14 }, "x": 0, "y": -0.075 },
+  {
+   "id": "m",
+   "type": "gfx",
+   "g": "menu",
+   "w": 740,
+   "h": 460,
+   "start": 34,
+   "end": 180,
+   "p": { "data": "$d", "unit": "", "c": "#FFFFFF", "c2": "$k", "size": 50, "a": 0, "step": 10 }, "y": 0.1 } ],
+ "fields": [
+  {
+   "id": "t",
+   "type": "text",
+   "label": { "ar": "العنوان", "en": "Title" },
+   "value": { "ar": "نراك قريبًا", "en": "See you soon" }, "max": 30, "required": true },
+  {
+   "id": "d",
+   "type": "pairs",
+   "label": { "ar": "وسائل التواصل", "en": "Contacts" },
+   "value": [
+    [ "الهاتف", "050 000 0000" ],
+    [ "الموقع", "example.com" ],
+    [ "الأوقات", "7 ص - 12 م" ] ] },
+  {
+   "id": "c",
+   "type": "color",
+   "label": { "ar": "لون البطاقة", "en": "Card" }, "value": "#16191F" },
+  {
+   "id": "k",
+   "type": "color",
+   "label": { "ar": "الإبراز", "en": "Accent" }, "value": "#F0B35A" } ],
+ "audio": [
+  { "kind": "music", "id": "calm", "v": 0.8 } ]
+}
