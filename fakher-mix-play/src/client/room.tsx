@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { act, send, toast, useApp, type RoomV } from './net';
 import { EMOTES, HELP, META } from './meta';
 import { Art, Avatar, Btn, Clock, Icon, Seg, Sheet } from './ui';
-import { ChatBox, MuteBtn, PlayerSheet } from './app';
+import { ChatBox, MuteBtn, NoOne, OpenRooms, PRow, PlayerSheet } from './app';
 import { sfx, buzz } from './sound';
 import { GAMES, OWN_SEATS } from './games';
 
@@ -19,13 +19,14 @@ export function RoomScreen() {
     {p?.id && who !== r.seat && <PlayerSheet id={p.id} nick={p.nick} avatar={p.avatar} onClose={() => setWho(-1)} />}</div>;
 }
 function LobbyView({ r }: { r: RoomV }) {
-  const m = META[r.gameId]!, [inv, setInv] = useState(false), people = useApp((s) => s.lobby?.people ?? []).filter((p) => !p.busy), full = !r.seats.includes(null), v = m.variants.find((x) => x.id === r.variant)!;
+  const m = META[r.gameId]!, [inv, setInv] = useState(false), people = useApp((s) => s.lobby?.people ?? []).filter((p) => !p.busy), full = !r.seats.includes(null), alone = !r.tour && r.seats.filter((s) => s?.id).length === 1, v = m.variants.find((x) => x.id === r.variant)!;
   const copy = async () => { try { await navigator.clipboard.writeText(r.code); toast('انتسخ الرمز'); } catch { toast(`الرمز: ${r.code}`); } };
   return <main className="wait"><Art id={r.gameId} className="bob" />{r.tour ? <p className="lead">بانتظار دخول خصمك لتبدأ المباراة تلقائيًا.</p> : <><button className="code" onClick={copy} aria-label={`رمز الغرفة ${r.code}، اضغط للنسخ`}><span>رمز الغرفة</span><b dir="ltr">{r.code}</b><Icon n="copy" /></button><p className="lead">{r.quick ? 'ندوّر لك خصم متصل في الفرع...' : full ? 'اكتمل العدد!' : 'شارك الرمز مع أصحابك في الفرع.'}</p></>}
+    {alone && <OpenRooms id={r.gameId} skip={r.code} />}
     {r.host && !r.tour && v.players.length > 1 && <Seg label="عدد اللاعبين" v={r.seats.length} set={(n) => send({ t: 'size', variant: r.variant, players: n })} items={v.players.map((x) => [x, String(x)])} />}
     <ul className="seats">{r.seats.map((s, i) => <li key={i} className={s ? 'in' : ''}>{s ? <><Avatar n={s.avatar} s={62} /><b>{s.nick}</b><span>{s.bot ? 'كمبيوتر' : s.on ? s.table : 'غير متصل'}</span>{r.host && s.bot && <button className="rm" aria-label="إزالة الكمبيوتر" onClick={() => send({ t: 'bot', remove: i })}><Icon n="close" s={16} /></button>}</> : <><span className="hole" /><b>بانتظار لاعب</b></>}{(r.variant === 'teams' || r.gameId === 'baloot' || (r.gameId === 'carrom' && r.seats.length === 4)) && <i>فريق {i % 2 ? 'ب' : 'أ'}</i>}</li>)}</ul>
-    {!r.tour && <div className="ways">{r.host && full && <Btn className="wide" onClick={() => send({ t: 'start' })}>ابدأ المباراة</Btn>}{!r.host && full && <p className="lead">المضيف يبدأ المباراة...</p>}{r.host && !full && m.bots && <Btn className="wide" kind={r.quick ? 'main' : 'soft'} onClick={() => { send({ t: 'bot', all: true }); send({ t: 'start' }); }}>{r.seats.filter(Boolean).length === 1 ? 'العب ضد الكمبيوتر الآن' : 'كمّل العدد بالكمبيوتر وابدأ'}</Btn>}{!full && <Btn kind="line" className="wide" onClick={() => setInv(true)}>دعوة لاعب من الفرع</Btn>}</div>}
-    {inv && <Sheet title="دعوة" onClose={() => setInv(false)}><h2>ادعُ لاعبًا</h2><div className="who">{!people.length && <p className="cap">ما فيه لاعبين متاحين الآن في الفرع.</p>}{people.map((p) => <button key={p.id} className="prow" onClick={() => send({ t: 'invite', id: p.id })}><Avatar n={p.avatar} s={40} /><b>{p.nick}</b><i>{p.table}</i></button>)}</div></Sheet>}</main>;
+    {!r.tour && <div className="ways">{r.host && full && <Btn className="wide" onClick={() => send({ t: 'start' })}>ابدأ المباراة</Btn>}{!r.host && full && <p className="lead">المضيف يبدأ المباراة...</p>}{r.host && !full && m.bots && <Btn className="wide" kind={r.quick ? 'main' : 'soft'} onClick={() => { send({ t: 'bot', all: true }); send({ t: 'start' }); }}>{r.seats.filter(Boolean).length === 1 ? 'العب ضد الكمبيوتر الآن' : 'كمّل العدد بالكمبيوتر وابدأ'}</Btn>}{!full && <Btn kind="line" className="wide" onClick={() => setInv(true)}>دعوة لاعب من الفرع</Btn>}{r.host && !full && (r.visibility === 'branch' ? <p className="cap">غرفتك ظاهرة لكل المتصلين في الفرع.</p> : <Btn kind="line" className="wide" onClick={() => send({ t: 'open' })}>أظهرها لكل الفرع</Btn>)}</div>}
+    {inv && <Sheet title="دعوة" onClose={() => setInv(false)}><h2>ادعُ لاعبًا</h2><div className="who">{!people.length && <NoOne />}{people.map((p) => <PRow key={p.id} p={p} onClick={() => send({ t: 'invite', id: p.id })} />)}</div></Sheet>}</main>;
 }
 export function SeatChip({ r, i, onClick, extra }: { r: RoomV; i: number; onClick?: () => void; extra?: string }) {
   const s = r.seats[i], on = r.actors.includes(i), em = useApp((x) => x.emotes[i]), msg = useApp((x) => x.roomMsg), [say, setSay] = useState(''), first = useRef(true);

@@ -178,11 +178,15 @@ export class Platform {
     if (r) { r.emptyAt = 0; this.tourStart(r); this.push(r); } else this.raw(c, { t: 'room', room: null });
   }
   private chatFor(p: Player, l: ChatMsg[]) { return l.filter((m) => !p.blocked.includes(m.pid)); }
+  /** ينتظر وحده في غرفة لم تبدأ: ما زال متاحًا للدعوة. */
+  private alone(r: Room | undefined, pid: string) { return !!r && !r.tour && r.status === 'lobby' && r.seats.every((s) => !s?.pid || s.pid === pid); }
+  private free(pid: string) { const r = this.rooms.get(this.roomOf.get(pid) ?? ''); return !r || this.alone(r, pid); }
+  private waitsFor(pid: string) { const r = this.rooms.get(this.roomOf.get(pid) ?? ''); return r && this.alone(r, pid) ? r.gameId : ''; }
   private lobbyMsg(p: Player) {
     const on = [...this.conns.keys()].map((id) => this.players.get(id)).filter((x): x is Player => !!x && x.branchId === p.branchId);
     const open = [...this.rooms.values()].filter((r) => r.branchId === p.branchId && r.status === 'lobby' && !r.tour && (r.visibility === 'branch' || (r.visibility === 'table' && r.tableId === p.tableId)) && r.seats.some((s) => !s) && r.seats.some((s) => s?.pid && this.conns.has(s.pid)));
     const playing: Record<string, number> = {}; for (const x of on) { const r = this.rooms.get(this.roomOf.get(x.id) ?? ''); if (r) playing[r.gameId] = (playing[r.gameId] ?? 0) + 1; }
-    return { t: 'lobby', online: on.length, playing, people: on.filter((x) => x.id !== p.id && !x.blocked.includes(p.id) && !p.blocked.includes(x.id)).slice(0, 80).map((x) => ({ id: x.id, nick: x.nick, avatar: x.avatar, table: this.tables.get(x.tableId)?.name ?? '', tableId: x.tableId, busy: this.roomOf.has(x.id) })),
+    return { t: 'lobby', online: on.length, playing, people: on.filter((x) => x.id !== p.id && !x.blocked.includes(p.id) && !p.blocked.includes(x.id)).slice(0, 80).map((x) => ({ id: x.id, nick: x.nick, avatar: x.avatar, table: this.tables.get(x.tableId)?.name ?? '', tableId: x.tableId, busy: !this.free(x.id), wait: this.waitsFor(x.id) })),
       rooms: open.slice(0, 30).map((r) => ({ code: r.code, gameId: r.gameId, variant: r.variant, host: r.seats.find((s) => s?.pid === r.hostId)?.nick ?? '', table: this.tables.get(r.tableId)?.name ?? '', taken: r.seats.filter(Boolean).length, size: r.seats.length })),
       board: this.board(p.branchId), tours: [...this.tournaments.values()].filter((x) => x.branchIds.includes(p.branchId) && (x.status !== 'done' && x.status !== 'cancelled' || (x.status === 'done' && x.createdAt > Date.now() - DAY))).map((x) => this.tourView(x)) };
   }
@@ -200,7 +204,8 @@ export class Platform {
       case 'ping': this.to(p.id, { t: 'pong', at: m.at }); return;
       case 'create': { need(!mine, 'اطلع من غرفتك الحالية أولًا'); need(this.limit(`cr:${p.id}`, 15, MIN), 'هدّ اللعب شوي', 429); const r = this.create(p, m.game, m.variant, m.players, ['private', 'table', 'branch'].includes(m.visibility) ? m.visibility : 'private'); if (m.bots) this.fillBots(r); if (m.bots && !r.seats.includes(null)) this.start(r); this.push(r); return; }
       case 'quick': return this.quick(p, m, mine);
-      case 'join': { const r = [...this.rooms.values()].find((x) => x.code === String(m.code ?? '').trim().toUpperCase()); need(this.limit(`jr:${p.id}`, 20, MIN), 'محاولات كثيرة', 429); need(r, 'ما لقينا غرفة بهذا الرمز'); if (mine === r) return this.push(r); need(!mine, 'اطلع من غرفتك الحالية أولًا'); this.enter(r, p); return; }
+      case 'join': { const r = [...this.rooms.values()].find((x) => x.code === String(m.code ?? '').trim().toUpperCase()); need(this.limit(`jr:${p.id}`, 20, MIN), 'محاولات كثيرة', 429); need(r, 'ما لقينا غرفة بهذا الرمز'); if (mine === r) return this.push(r); need(!mine || this.alone(mine, p.id), 'اطلع من غرفتك الحالية أولًا'); this.enter(r, p); return; }
+      case 'open': need(mine && mine.hostId === p.id && mine.status === 'lobby' && !mine.tour, 'المضيف فقط'); mine.visibility = 'branch'; this.push(mine); this.lobbyDirty.add(p.branchId); return;
       case 'leave': if (mine) this.leave(p.id); this.to(p.id, { t: 'room', room: null }); return;
       case 'bot': { need(mine && mine.hostId === p.id && mine.status !== 'playing' && !mine.tour, 'المضيف فقط يضيف الكمبيوتر'); need(this.eng(mine).bots, 'هذي اللعبة تحتاج لاعبين حقيقيين'); if (m.remove !== undefined) { if (mine.seats[m.remove]?.bot) mine.seats[m.remove] = null; } else if (m.all) this.fillBots(mine); else { const i = mine.seats.indexOf(null); need(i >= 0, 'الغرفة مكتملة'); mine.seats[i] = this.botSeat(mine); } this.push(mine); this.lobbyDirty.add(p.branchId); return; }
       case 'size': { need(mine && mine.hostId === p.id && mine.status !== 'playing' && !mine.tour, 'المضيف فقط'); const v = this.eng(mine).variants.find((x) => x.id === m.variant); need(v && v.players.includes(m.players), 'عدد غير متاح'); const s = mine.seats.filter((x): x is Seat => !!x), humans = s.filter((x) => !x.bot); need(humans.length <= m.players, 'عدد اللاعبين الموجودين أكبر'); mine.variant = v.id; mine.seats = [...humans, ...s.filter((x) => x.bot)].slice(0, m.players); while (mine.seats.length < m.players) mine.seats.push(null); mine.status = 'lobby'; mine.state = null; mine.result = null; this.push(mine); this.lobbyDirty.add(p.branchId); return; }
@@ -210,7 +215,7 @@ export class Platform {
       case 'act': { need(mine?.status === 'playing', 'المباراة غير شغالة'); need(m.game === undefined || m.game === mine.startedAt, 'مباراة قديمة'); const seat = mine.seats.findIndex((s) => s?.pid === p.id); this.act(mine, seat, m.a); return; }
       case 'emote': { need(mine && isInt(m.e, 0, 7), 'تفاعل غير صحيح'); need(this.limit(`em:${p.id}`, 6, 10_000), 'شوي شوي'); const seat = mine.seats.findIndex((s) => s?.pid === p.id); this.cast(mine, { t: 'emote', seat, e: m.e }, p); return; }
       case 'invite': return this.invite(p, m, mine);
-      case 'reply': { const i = this.invites.get(m.id), r = i && this.rooms.get(i.roomId); need(i && i.to === p.id && i.exp > Date.now() && r, 'انتهت الدعوة'); this.invites.delete(i.id); if (!m.yes) { this.to(i.from, { t: 'note', msg: `${p.nick} اعتذر عن التحدي` }); return; } if (mine) this.leave(p.id); this.enter(r, p); this.to(i.from, { t: 'note', msg: `${p.nick} قبل التحدي` }); return; }
+      case 'reply': { const i = this.invites.get(m.id), r = i && this.rooms.get(i.roomId); need(i && i.to === p.id && i.exp > Date.now() && r, 'انتهت الدعوة'); this.invites.delete(i.id); if (!m.yes) { this.to(i.from, { t: 'note', msg: `${p.nick} اعتذر عن التحدي` }); return; } this.enter(r, p); this.to(i.from, { t: 'note', msg: `${p.nick} قبل التحدي` }); return; }
       case 'chat': return this.say(p, m, mine);
       case 'block': { need(typeof m.id === 'string' && m.id !== p.id, 'لاعب غير صحيح'); p.blocked = m.on === false ? p.blocked.filter((x) => x !== m.id) : [...new Set([...p.blocked, m.id])].slice(-100); this.save('players', this.players, p); this.to(p.id, { t: 'blocked', blocked: p.blocked, chat: this.chatFor(p, this.chat.get(p.branchId) ?? []) }); this.raw(this.conns.get(p.id)!, this.lobbyMsg(p)); if (mine) this.push(mine); return; }
       case 'report': { const t = this.players.get(m.id); need(t && t.id !== p.id && (t.branchId === p.branchId || mine?.seats.some((s) => s?.pid === t.id)), 'اللاعب غير موجود'); need(this.limit(`rp:${p.uid}`, 6, 10 * MIN), 'وصلتنا بلاغاتك، شكرًا لك'); const msg = [...(mine?.chat ?? []), ...(this.chat.get(p.branchId) ?? [])].find((x) => x.id === m.msg && x.pid === t.id); this.save('reports', this.reports, { id: randomId(10), branchId: t.branchId, at: Date.now(), by: p.nick, target: t.id, targetNick: t.nick, targetUid: t.uid, text: msg?.text ?? '', reason: cleanText(m.reason, 80) || 'سلوك غير لائق', status: 'open' }); this.to(p.id, { t: 'note', msg: 'وصل بلاغك للإدارة' }); return; }
@@ -256,15 +261,15 @@ export class Platform {
   }
   private enter(r: Room, p: Player) {
     need(r.branchId === p.branchId, 'هذي الغرفة في فرع ثاني. اللعب بين الفرعين في البطولات المشتركة فقط.', 403, 'branch');
-    need(!r.tour, 'هذي غرفة بطولة'); need(r.visibility !== 'table' || r.tableId === p.tableId, 'هذي الغرفة خاصة بطاولة ثانية');
+    need(!r.tour, 'هذي غرفة بطولة'); // من معه الرمز أو الدعوة يدخل من أي طاولة في الفرع
     need(r.status !== 'playing', 'المباراة بدأت'); const host = this.players.get(r.hostId); need(!host?.blocked.includes(p.id), 'ما تقدر تدخل هذي الغرفة');
-    const i = r.seats.indexOf(null); need(i >= 0, 'الغرفة مكتملة'); r.seats[i] = this.seat(p); this.roomOf.set(p.id, r.id); r.emptyAt = 0; this.lobbyDirty.add(r.branchId);
+    const i = r.seats.indexOf(null); need(i >= 0, 'الغرفة مكتملة'); if (this.roomOf.has(p.id)) this.leave(p.id); r.seats[i] = this.seat(p); this.roomOf.set(p.id, r.id); r.emptyAt = 0; this.lobbyDirty.add(r.branchId);
     if (r.status === 'ended') { r.status = 'lobby'; r.state = null; r.result = null; r.again = []; }
     if (r.quick && !r.seats.includes(null)) this.start(r); else this.push(r);
   }
   private quick(p: Player, m: any, mine?: Room) {
     need(!mine, 'اطلع من غرفتك الحالية أولًا'); const e = engineOf(String(m.game)); need(e, 'اللعبة غير متاحة');
-    const r = [...this.rooms.values()].find((x) => x.gameId === e.id && x.branchId === p.branchId && x.status === 'lobby' && x.visibility === 'branch' && !x.tour && x.seats.includes(null) && x.seats.some((s) => s?.pid && this.conns.has(s.pid) && !this.players.get(s.pid)?.blocked.includes(p.id) && !p.blocked.includes(s.pid)) && (!m.variant || x.variant === m.variant));
+    const r = [...this.rooms.values()].find((x) => x.gameId === e.id && x.branchId === p.branchId && x.status === 'lobby' && (x.visibility === 'branch' || (x.visibility === 'table' && x.tableId === p.tableId)) && !x.tour && x.seats.includes(null) && x.seats.some((s) => s?.pid && this.conns.has(s.pid) && !this.players.get(s.pid)?.blocked.includes(p.id) && !p.blocked.includes(s.pid)) && (!m.variant || x.variant === m.variant));
     if (r) return this.enter(r, p); const n = this.create(p, m.game, m.variant, m.players, 'branch'); n.quick = true; this.push(n);
   }
   private leave(pid: string) {

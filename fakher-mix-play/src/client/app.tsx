@@ -65,24 +65,31 @@ function Hall() {
     {open && <GameSheet id={open} onClose={() => setOpen('')} />}</div>;
 }
 const GameCard = ({ id, onClick, wide }: { id: string; onClick: () => void; wide?: boolean }) => { const m = META[id]!, n = useApp((s) => s.lobby?.playing[id] ?? 0); return <button className={`gcard ${wide ? 'wide' : ''}`} style={{ background: m.bg, color: m.fg }} onClick={() => { sfx.tap(); onClick(); }}><Art id={id} /><span className="gc-t"><b>{m.name}</b><span>{wide ? m.tagline : countLabel(m.players)}</span></span>{n > 0 && <em>{n} يلعبون</em>}</button>; };
+/** الغرف اللي تنتظر لاعبين. مع id تعرض غرف لعبة واحدة. */
+export function OpenRooms({ id, skip, onJoin }: { id?: string; skip?: string; onJoin?: () => void }) {
+  const rooms = useApp((s) => s.lobby?.rooms ?? NONE).filter((r) => (!id || r.gameId === id) && r.code !== skip); if (!rooms.length) return null;
+  return <section className="open"><h2>{id ? 'ينتظرونك الآن' : 'غرف تنتظر لاعبين'}</h2><div className="rail">{rooms.map((r) => <button key={r.code} className="rcard" onClick={() => { send({ t: 'join', code: r.code }); onJoin?.(); }}><Art id={r.gameId} /><span><b>{id ? r.host : META[r.gameId]!.name}</b><span>{id ? r.table : `${r.host}، ${r.table}`}</span></span><i>{r.taken}/{r.size}</i></button>)}</div></section>;
+}
+const NONE: never[] = [];
+export const NoOne = () => <p className="cap">ما فيه لاعبين متاحين الآن. تأكد أن أصحابك داخلين اللعبة ومختارين <b>نفس الفرع</b>.</p>;
+export const PRow = ({ p, onClick }: { p: { nick: string; avatar: number; table: string; wait: string }; onClick: () => void }) => <button className="prow" onClick={onClick}><Avatar n={p.avatar} s={40} /><b>{p.nick}</b><i>{p.wait ? `ينتظر في ${META[p.wait]!.name}` : p.table}</i></button>;
 function Home({ open, go }: { open: (id: string) => void; go: (t: Tab) => void }) {
-  const games = useApp((s) => s.games), lobby = useApp((s) => s.lobby), ads = useApp((s) => s.ads), rooms = lobby?.rooms ?? [], [code, setCode] = useState(''), last = ls.get('fmp.last'), first = games.includes(last) ? last : games[0], rest = games.filter((g) => g !== first);
-  return <>{ads.map((a, i) => <p key={i} className="ad">{a}</p>)}
+  const games = useApp((s) => s.games), ads = useApp((s) => s.ads), [code, setCode] = useState(''), last = ls.get('fmp.last'), first = games.includes(last) ? last : games[0], rest = games.filter((g) => g !== first);
+  return <>{ads.map((a, i) => <p key={i} className="ad">{a}</p>)}<OpenRooms />
     {first && <GameCard id={first} wide onClick={() => open(first)} />}
-    {rooms.length > 0 && <section><h2>غرف تنتظر لاعبين</h2><div className="rail">{rooms.map((r) => <button key={r.code} className="rcard" onClick={() => send({ t: 'join', code: r.code })}><Art id={r.gameId} /><span><b>{META[r.gameId]!.name}</b><span>{r.host}، {r.table}</span></span><i>{r.taken}/{r.size}</i></button>)}</div></section>}
     <section><h2>اختر لعبتك</h2><div className="grid">{rest.slice(0, 8).map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div>{rest.length > 8 && <Btn kind="soft" className="wide" onClick={() => go('games')}>كل الألعاب ({games.length})</Btn>}</section>
     <form className="codebox" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) send({ t: 'join', code }); }}><label htmlFor="rc">معك رمز دعوة؟</label><input id="rc" dir="ltr" value={code} maxLength={4} placeholder="ABCD" autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} /><Btn type="submit" disabled={code.length !== 4}>دخول</Btn></form></>;
 }
 function Games({ open }: { open: (id: string) => void }) {
   const games = useApp((s) => s.games), [f, setF] = useState('all'); const L = games.filter((g) => { const m = META[g]!; return f === 'all' || (f === 'solo' ? m.bots : f === 'two' ? m.players[0] <= 2 : m.players[1] >= 4); });
-  return <><h1>الألعاب</h1><Seg label="تصفية" v={f} set={setF} items={[['all', 'الكل'], ['solo', 'فردي'], ['two', 'لاعبان'], ['four', '4 فأكثر']]} /><div className="grid">{L.map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div></>;
+  return <><h1>الألعاب</h1><OpenRooms /><Seg label="تصفية" v={f} set={setF} items={[['all', 'الكل'], ['solo', 'فردي'], ['two', 'لاعبان'], ['four', '4 فأكثر']]} /><div className="grid">{L.map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div></>;
 }
 function GameSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const m = META[id]!, people = useApp((s) => s.lobby?.people ?? []), free = people.filter((p) => !p.busy), [v, setV] = useState(m.variants[0]!.id), vr = m.variants.find((x) => x.id === v)!, [n, setN] = useState(m.bots ? Math.max(2, vr.players.includes(4) && id === 'baloot' ? 4 : vr.players[0]!) : vr.players[0]!), [who, setWho] = useState(false);
   const num = vr.players.includes(n) ? n : vr.players[0]!; const go = (o: any) => { ls.set('fmp.last', id); send({ game: id, variant: v, players: num, ...o }); onClose(); };
   return <Sheet onClose={onClose} title={m.name} className="game"><div className="gs-hero" style={{ background: m.bg, color: m.fg }}><Art id={id} /><h2>{m.name}</h2><p>{m.tagline}</p></div>
-    <div className="gs-body">{m.variants.length > 1 && <Seg label="النمط" v={v} set={setV} items={m.variants.map((x) => [x.id, x.name])} />}{vr.players.length > 1 && <Seg label="عدد اللاعبين" v={num} set={setN} items={vr.players.map((x) => [x, String(x)])} />}{vr.players.length > 1 && <p className="cap">عدد اللاعبين{vr.hint ? `. ${vr.hint}` : ''}</p>}
-      {who ? <div className="who"><h3>تحدَّ لاعبًا أو طاولة في فرعك</h3>{!free.length && <p className="cap">ما فيه لاعبين متاحين الآن.</p>}{[...new Map(free.map((p) => [p.tableId, p.table]))].map(([t, name]) => <button key={t} className="prow" onClick={() => go({ t: 'invite', table: t })}><span className="tbl">{name.replace(/\D+/g, '') || 'ط'}</span><b>كل {name}</b><i>تحدّي طاولة</i></button>)}{free.map((p) => <button key={p.id} className="prow" onClick={() => go({ t: 'invite', id: p.id })}><Avatar n={p.avatar} s={40} /><b>{p.nick}</b><i>{p.table}</i></button>)}</div>
+    <div className="gs-body">{!who && <OpenRooms id={id} onJoin={onClose} />}{m.variants.length > 1 && <Seg label="النمط" v={v} set={setV} items={m.variants.map((x) => [x.id, x.name])} />}{vr.players.length > 1 && <Seg label="عدد اللاعبين" v={num} set={setN} items={vr.players.map((x) => [x, String(x)])} />}{vr.players.length > 1 && <p className="cap">عدد اللاعبين{vr.hint ? `. ${vr.hint}` : ''}</p>}
+      {who ? <div className="who"><h3>تحدَّ لاعبًا أو طاولة في فرعك</h3>{!free.length && <NoOne />}{[...new Map(free.map((p) => [p.tableId, p.table]))].map(([t, name]) => <button key={t} className="prow" onClick={() => go({ t: 'invite', table: t })}><span className="tbl">{name.replace(/\D+/g, '') || 'ط'}</span><b>كل {name}</b><i>تحدّي طاولة</i></button>)}{free.map((p) => <PRow key={p.id} p={p} onClick={() => go({ t: 'invite', id: p.id })} />)}</div>
         : <div className="ways">{m.bots && <Btn className="wide" onClick={() => go({ t: 'create', bots: true })}>العب ضد الكمبيوتر</Btn>}<Btn kind={m.bots ? 'soft' : 'main'} className="wide" onClick={() => go({ t: 'create', visibility: 'table' })}>مع أصحابي على الطاولة</Btn><Btn kind="soft" className="wide" onClick={() => go({ t: 'quick' })}>مطابقة سريعة في الفرع</Btn><div className="row"><Btn kind="line" onClick={() => setWho(true)}>تحدّي لاعب</Btn><Btn kind="line" onClick={() => go({ t: 'create', visibility: 'private' })}>غرفة برمز</Btn></div></div>}</div></Sheet>;
 }
 function Challenges() {

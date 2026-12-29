@@ -8,7 +8,7 @@ export interface RoomV { code: string; gameId: string; variant: string; visibili
 export interface Me { id: string; nick: string; avatar: number; table: string; tableId: string; branch: string; branchId: string; blocked: string[]; expiresAt: number }
 export interface Board { players: { nick: string; avatar: number; pts: number; wins: number }[]; tables: { name: string; pts: number }[] }
 export interface Tour { id: string; name: string; gameId: string; status: string; size: number; cross: boolean; players: { id: string; nick: string; avatar: number; branch: string }[]; rounds: { a: string; b: string; ids: string[]; winner: string; live: boolean }[][] }
-export interface Lobby { online: number; playing: Record<string, number>; people: { id: string; nick: string; avatar: number; table: string; tableId: string; busy: boolean }[]; rooms: { code: string; gameId: string; variant: string; host: string; table: string; taken: number; size: number }[]; board: { day: Board; week: Board }; tours: Tour[] }
+export interface Lobby { online: number; playing: Record<string, number>; people: { id: string; nick: string; avatar: number; table: string; tableId: string; busy: boolean; wait: string }[]; rooms: { code: string; gameId: string; variant: string; host: string; table: string; taken: number; size: number }[]; board: { day: Board; week: Board }; tours: Tour[] }
 export interface Invite { id: string; nick: string; avatar: number; table: string; gameId: string; exp: number; toTable: boolean }
 export interface State {
   brand: Brand | null; preview: boolean; games: string[]; token: string; me: Me | null; menuUrl: string; branchChat: boolean; ads: string[]; lobby: Lobby | null; room: RoomV | null; skew: number; chat: Msg[]; unread: number; invites: Invite[];
@@ -37,19 +37,24 @@ export const transport = {
 export async function api<T = any>(path: string, body?: unknown, auth = ''): Promise<T> {
   const r = await transport.fetch(path, body ? 'POST' : 'GET', body, auth); if (!r.ok) throw Object.assign(new Error(r.body.error ?? 'خطأ'), { code: r.body.code, status: r.status }); return r.body;
 }
-let ws: WebSocket | null = null, tries = 0, timer = 0, beat = 0;
+let ws: WebSocket | null = null, heard = 0, tries = 0, timer = 0, beat = 0;
 export function connect() {
   clearTimeout(timer); if (!st.token) return; if (ws && ws.readyState <= 1) return;
   const s = transport.open(); ws = s;
   s.onopen = () => { tries = 0; s.send(JSON.stringify({ t: 'hello', token: st.token })); clearInterval(beat); beat = window.setInterval(() => send({ t: 'ping', at: Date.now() }), 25_000); };
-  s.onmessage = (e) => on(JSON.parse(e.data));
+  s.onmessage = (e) => { heard = Date.now(); on(JSON.parse(e.data)); };
   s.onclose = () => { if (ws !== s) return; ws = null; clearInterval(beat); if (!st.token) return; set({ link: st.me ? 'lost' : 'off' }); timer = window.setTimeout(connect, Math.min(6000, 400 * 1.7 ** tries++)); };
 }
 export const send = (m: any) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); else if (m.t !== 'ping') toast('نحاول إعادة الاتصال...', true); };
 export const act = (a: any) => send({ t: 'act', a, game: st.room?.game });
 export function signIn(token: string) { ls.set(KEY, token); set({ token, ended: '' }); ws?.close(); ws = null; connect(); }
 export function signOut(msg = '') { ls.set(KEY, ''); const w = ws; ws = null; w?.close(); set({ token: '', me: null, room: null, lobby: null, chat: [], invites: [], ended: msg, link: 'off' }); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); }); addEventListener('online', connect);
+/** بعد الرجوع من واتساب أو قفل الشاشة قد يبقى الاتصال مفتوحًا شكلًا وهو ميت: نتأكد منه ونفتح غيره. */
+function wake() {
+  if (document.hidden) return; const s = ws, t = Date.now(); if (s?.readyState !== 1) { connect(); return; }
+  send({ t: 'ping', at: t }); setTimeout(() => { if (ws !== s || heard >= t) return; ws = null; s.close(); connect(); }, 2500);
+}
+document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('online', wake);
 function on(m: any) {
   switch (m.t) {
     case 'me': set({ me: m.me, games: m.games, menuUrl: m.menuUrl, branchChat: m.branchChat, ads: m.ads, chat: m.chat, link: 'on' }); break;
