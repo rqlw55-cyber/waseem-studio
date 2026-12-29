@@ -79,9 +79,9 @@
     "light": 1,
     "cam": [
      { "f": 0, "yaw": -14, "pitch": 10, "dist": 6.4, "y": 1.5, "fov": 40, "e": "both" },
-     { "f": 60, "yaw": -11, "pitch": 6, "dist": 5.2, "y": 1.66, "fov": 38, "e": "both" },
-     { "f": 180, "yaw": 12, "pitch": 5, "dist": 4.9, "y": 1.7, "fov": 38, "e": "out" },
-     { "f": 225, "yaw": 7, "pitch": 5, "dist": 5.05, "y": 1.7, "fov": 38 } ] } },
+     { "f": 60, "yaw": -11, "pitch": 6, "dist": 5.7, "y": 1.84, "fov": 38, "e": "both" },
+     { "f": 180, "yaw": 12, "pitch": 5, "dist": 5.45, "y": 1.86, "fov": 38, "e": "out" },
+     { "f": 225, "yaw": 7, "pitch": 5, "dist": 5.6, "y": 1.86, "fov": 38 } ] } },
   { "id": "zl", "type": "slot", "slot": "logo" },
   {
    "id": "name",

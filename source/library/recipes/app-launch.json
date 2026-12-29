@@ -38,10 +38,10 @@
     "ring": "$k",
     "light": 1.05,
     "cam": [
-     { "f": 0, "yaw": -62, "pitch": 4, "dist": 6.2, "y": 1.35, "fov": 40, "e": "out" },
-     { "f": 70, "yaw": -20, "pitch": 4, "dist": 5.2, "y": 1.1, "fov": 40, "e": "linear" },
-     { "f": 180, "yaw": 14, "pitch": 3, "dist": 5, "y": 1.08, "fov": 40, "e": "out" },
-     { "f": 230, "yaw": 7, "pitch": 3, "dist": 5.1, "y": 1.08, "fov": 40 } ] } },
+     { "f": 0, "yaw": -62, "pitch": 4, "dist": 6.5, "y": 1.8, "fov": 40, "e": "out" },
+     { "f": 70, "yaw": -20, "pitch": 4, "dist": 6.2, "y": 1.72, "fov": 40, "e": "linear" },
+     { "f": 180, "yaw": 14, "pitch": 3, "dist": 6, "y": 1.7, "fov": 40, "e": "out" },
+     { "f": 230, "yaw": 7, "pitch": 3, "dist": 6.1, "y": 1.7, "fov": 40 } ] } },
   {
    "id": "t",
    "type": "text",

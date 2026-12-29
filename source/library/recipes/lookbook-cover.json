@@ -50,8 +50,8 @@
    "start": 0,
    "end": 30,
    "text": "{i}",
-   "y": -0.455,
-   "st": { "font": "thmanyah-sans", "weight": 500, "size": 30, "color": "#FFFFFF", "w": 0.84 },
+   "y": -0.205,
+   "st": { "font": "thmanyah-sans", "weight": 500, "size": 34, "color": "#FFFFFF", "w": 0.84 },
    "fit": { "lines": 1, "min": 0.45 } },
   {
    "id": "h",

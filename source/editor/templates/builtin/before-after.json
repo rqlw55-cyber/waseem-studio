@@ -130,14 +130,14 @@
    "start": 112,
    "end": 180,
    "text": "{t}",
-   "y": 0.34,
+   "y": 0.36,
    "st": {
     "font": "thmanyah-display",
     "weight": 900,
-    "size": 84,
+    "size": 74,
     "color": "#FFFFFF",
-    "w": 0.84,
-    "shadow": { "c": "#000000", "b": 34, "d": 0, "a": 0, "o": 0.7 } },
+    "w": 0.8,
+    "bg": { "c": "#0F1113", "o": 0.82, "r": 26, "mode": "box" } },
    "fit": { "lines": 2, "min": 0.45 },
    "anim": {
     "in": { "id": "up", "d": 12 } } } ],

@@ -34,16 +34,16 @@
     "c": "$c",
     "ring": "$k",
     "cam": [
-     { "f": 0, "yaw": -58, "pitch": 12, "dist": 6.2, "y": 1.1, "fov": 36, "e": "both" },
-     { "f": 80, "yaw": 24, "pitch": 9, "dist": 5.4, "y": 1.12, "fov": 36, "e": "both" },
-     { "f": 170, "yaw": 34, "pitch": 8, "dist": 5.5, "y": 1.12, "fov": 36 } ] } },
+     { "f": 0, "yaw": -58, "pitch": 12, "dist": 6.5, "y": 1.72, "fov": 36, "e": "both" },
+     { "f": 80, "yaw": 24, "pitch": 9, "dist": 6.3, "y": 1.7, "fov": 36, "e": "both" },
+     { "f": 170, "yaw": 34, "pitch": 8, "dist": 6.4, "y": 1.7, "fov": 36 } ] } },
   {
    "id": "t",
    "type": "text",
    "start": 84,
    "end": 180,
    "text": "{t}",
-   "y": 0.4,
+   "y": -0.4,
    "st": { "font": "thmanyah-display", "weight": 900, "size": 104, "color": "$i", "w": 0.84 },
    "fit": { "lines": 1, "min": 0.45 },
    "anim": {

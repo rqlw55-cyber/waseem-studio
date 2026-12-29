@@ -21,7 +21,7 @@
    "frames": 30,
    "orient": "sq",
    "on": "layer",
-   "box": [ 0.235, -0.02, 0.4, 0.4 ],
+   "box": [ 0.235, -0.02, 0.355, 0.355 ],
    "look": {
     "mask": { "type": "circle", "x": 0, "y": 0, "w": 1, "h": 1, "r": 0, "f": 0 } }, "sample": "flowers.jpg" } ],
  "layers": [
@@ -38,11 +38,11 @@
    "id": "st",
    "type": "gfx",
    "g": "ornament",
-   "w": 640,
-   "h": 640,
+   "w": 570,
+   "h": 570,
    "start": 0,
    "end": 30,
-   "p": { "form": "star", "c": "$k", "line": 9 }, "x": 0.235, "y": -0.02 },
+   "p": { "form": "star", "c": "$k", "line": 8 }, "x": 0.235, "y": -0.02 },
   { "id": "z", "type": "slot", "slot": "p" },
   {
    "id": "t",
