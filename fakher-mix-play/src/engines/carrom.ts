@@ -85,6 +85,6 @@ export const carrom: Engine<S, CarromShot> = {
     return { b, dx: x / k, dy: y / k, p: a.p };
   },
   result: (s) => (s.winner < 0 ? null : { winners: s.n === 4 ? [s.winner, s.winner + 2] : [s.winner], scores: Array.from({ length: s.n }, (_, i) => (i % 2 === s.winner ? s.pts : 0)), reason: s.why }),
-  pause: (s) => (s.shot ? s.shot.ms + 300 : 0),
+  pause: (s) => (s.shot ? s.shot.ms + 1200 : 0),
   turnMs: () => 40_000,
 };

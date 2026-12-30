@@ -92,6 +92,6 @@ export const pool: Engine<S, PoolShot> = {
     return { dx: x / l, dy: y / l, p: best.p };
   },
   result: (s) => (s.winner < 0 ? null : { winners: [s.winner], reason: s.why }),
-  pause: (s) => (s.shot ? s.shot.ms + 300 : 0),
+  pause: (s) => (s.shot ? s.shot.ms + 1200 : 0),
   turnMs: () => 45_000,
 };

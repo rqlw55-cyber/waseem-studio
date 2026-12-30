@@ -1,7 +1,7 @@
 import { ENGINES, playersOf } from '../engines';
 /** مساحة اللعب: رمادي فحمي موحّد حتى تبرز الطاولات نفسها. */
 const field = (_id: string) => '#15171b';
-export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: field(e.id), fg: '#ffffff' }]));
+export const META = Object.fromEntries(ENGINES.map((e) => [e.id, { id: e.id, name: e.name, tagline: e.tagline, bots: e.bots, variants: e.variants, players: playersOf(e), bg: field(e.id), /** خلفية بطاقة اللعبة في الصالة */ cover: e.id === 'carrom' ? 'radial-gradient(circle at 50% 38%, #6b4a35, #35251f 62%, #231713)' : field(e.id), fg: '#ffffff' }]));
 export const countLabel = ([a, b]: readonly [number, number]) => (a === b ? (a === 2 ? 'لاعبان' : `${a} لاعبين`) : `${a} إلى ${b} لاعبين`);
 export const EMOTES = ['كفو!', 'يا سلام', 'هاردلك', 'هههه', 'عجّل علينا', 'حظ!', 'قيمها؟', 'لعبة نظيفة'];
 export const HELP: Record<string, string[]> = {

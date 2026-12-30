@@ -35,7 +35,7 @@ export function carrom3d(s: GameScene): CueTable {
 
   const at = (b: Body): [number, number] => [b.x - H, b.y - H], put = (id: number, x: number, y: number, z: number, rx = 0, rz = 0) => { if (id === 0) { st.visible = true; st.position.set(x, y, z); st.rotation.set(rx, 0, rz); } else coins.set(id, x, y, z, { rx, rz }); }, sinking = new Map<number, () => void>(), last = new Map<number, [number, number]>();
   const skin: Skin = {
-    ox: H, oy: H, y: HC, aimY: HC + 0.35, lead: 0,
+    ox: H, oy: H, y: HC, cue: { r: SR }, aimY: HC + 0.35, lead: 0,
     draw(b) { sinking.get(b.id)?.(); sinking.delete(b.id); const [x, z] = at(b); last.set(b.id, [x, z]); put(b.id, x, 0.01, z); blobs.set(b.id, x + 0.22, 0.02, z + 0.22, { s: b.r * 1.24 }); },
     hide(id) { if (sinking.has(id)) return; if (id === 0) st.visible = false; else coins.hide(id); blobs.hide(id); },
     sink(b) { const [x, z] = last.get(b.id) ?? at(b), p = P.reduce((a, q) => (Math.hypot(q[0] - x, q[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? q : a)), dx = p[0] - x, dz = p[1] - z; blobs.hide(b.id); const stop = s.tween(300, (k) => { const q = Math.min(1, k * 1.7), y = -4.4 * k * k, t = Math.sin(Math.min(1, k * 1.6) * Math.PI) * 0.55, l = Math.hypot(dx, dz) || 1; put(b.id, x + dx * q, y, z + dz * q, (dz / l) * t, (-dx / l) * t); }, (t) => t, 0, () => { sinking.delete(b.id); if (b.id === 0) st.visible = false; else coins.hide(b.id); }); sinking.set(b.id, stop); },

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><!-- يرسم غلاف الكيرم من مجسم اللعبة نفسه: npx vite ثم افتح /scripts/cover.html -->
+<style>body{margin:0;background:transparent}.g3{position:relative;width:640px;height:640px}.g3c{width:640px;height:640px;display:block}</style><div class="g3" id="h"></div>
+<script type="module">
+import { GameScene } from '/src/client/three/core.ts'; import { carrom3d } from '/src/client/three/carrom.ts'; import { carrom, SR } from '/src/engines/carrom.ts'; import { seeded } from '/src/engines/types.ts';
+const s = new GameScene(document.getElementById('h'), 'غلاف الكيرم', { el: 47, az: 0, fov: 26 }, () => {}), t = carrom3d(s); s.game = t;
+const coins = carrom.setup(2, 'classic', seeded(5)).coins, mv = { 2: [55, 21], 12: [19.5, 26], 5: [15, 45], 15: [58, 43] }; for (const c of coins) if (mv[c.id]) [c.x, c.y] = mv[c.id];
+t.update({ bodies: [{ id: 0, x: 45, y: 57, vx: 0, vy: 0, r: SR, m: 2.6, in: false }, ...coins], shot: null, cue: null, my: false }, true); s.resize(); s.kick(); setTimeout(() => (window.ready = 1), 1500);
+</script>

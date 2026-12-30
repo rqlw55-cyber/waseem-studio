@@ -49,6 +49,14 @@ export const send = (m: any) => { if (ws?.readyState === 1) ws.send(JSON.stringi
 let lastAct = 0;
 /** كل حركة تحمل: المباراة، الدور، إصدار الحالة، ورقمًا متسلسلًا يمنع تكرارها. */
 export const act = (a: any) => { lastAct = Math.max(Date.now(), lastAct + 1); send({ t: 'act', a, game: st.room?.game, turn: st.room?.turn, v: st.room?.seq, n: lastAct }); };
+/** التصويب الحي: يُرسل لصاحب الدور فقط، بحد 14 مرة في الثانية، ولا يمر بحالة المباراة. */
+export interface AimMsg { x: number; y: number; dx: number; dy: number; p: number }
+let aimT = 0, aimAt = 0, aimLast = ''; const aimSubs = new Set<(a: AimMsg) => void>();
+export function sendAim(a: AimMsg) {
+  clearTimeout(aimT); const go = () => { const r = st.room; if (!r || r.status !== 'playing' || !r.actors.includes(r.seat) || r.seats.every((s, i) => i === r.seat || !s || s.bot) || ws?.readyState !== 1) return; const R = (v: number) => Math.round(v * 1e4) / 1e4, m = JSON.stringify({ t: 'aim', a: { x: R(a.x), y: R(a.y), dx: R(a.dx), dy: R(a.dy), p: R(a.p) }, game: r.game, turn: r.turn }); if (m === aimLast) return; aimLast = m; aimAt = Date.now(); ws.send(m); };
+  const wait = 70 - (Date.now() - aimAt); if (wait <= 0) go(); else aimT = window.setTimeout(go, wait);
+}
+export const onAim = (f: (a: AimMsg) => void) => { aimSubs.add(f); return () => { aimSubs.delete(f); }; };
 export function signIn(token: string) { ls.set(KEY, token); set({ token, ended: '' }); ws?.close(); ws = null; connect(); }
 export function signOut(msg = '') { ls.set(KEY, ''); const w = ws; ws = null; w?.close(); set({ token: '', me: null, room: null, lobby: null, chat: [], invites: [], ended: msg, link: 'off' }); }
 /** بعد الرجوع من واتساب أو قفل الشاشة قد يبقى الاتصال مفتوحًا شكلًا وهو ميت: نتأكد منه ونفتح غيره. */
@@ -69,6 +77,7 @@ function on(m: any) {
     case 'profile': if (st.me) set({ me: { ...st.me, nick: m.nick, avatar: m.avatar } }); toast('انحفظ ملفك'); break;
     case 'token': ls.set(KEY, m.token); set({ token: m.token, me: st.me && { ...st.me, expiresAt: m.expiresAt } }); toast('تم تمديد جلستكم'); break;
     case 'invite': sfx.note(); set({ invites: [...st.invites.filter((i) => i.exp > Date.now()), m.invite] }); break;
+    case 'aim': { const r = st.room; if (r && r.game === m.game && r.turn === m.turn && m.seat !== r.seat) aimSubs.forEach((f) => f(m.a)); break; }
     case 'emote': set({ emotes: { ...st.emotes, [m.seat]: { e: m.e, id: Date.now() + Math.random() } } }); break;
     case 'note': sfx.note(); toast(m.msg); break;
     case 'err': toast(m.msg, true); if (m.of === 'act' && st.room) set({ room: { ...st.room } }); break;

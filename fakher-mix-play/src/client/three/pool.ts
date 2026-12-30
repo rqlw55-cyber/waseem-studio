@@ -42,7 +42,7 @@ export function pool3d(s: GameScene): CueTable {
 
   const ax = new T.Vector3(), dq = new T.Quaternion(), at = (b: Body): Pt => [b.x - X, b.y - Z], sinking = new Map<number, () => void>();
   const skin: Skin = {
-    ox: X, oy: Z, y: PR, aimY: PR, lead: 110,
+    ox: X, oy: Z, y: PR, cue: { r: PR }, aimY: PR, lead: 110,
     draw(b, dt) { sinking.get(b.id)?.(); sinking.delete(b.id); const o = balls[b.id]!, [x, z] = at(b); o.visible = true; o.position.set(x, PR, z); if (dt) { const rx = b.rx ?? 0, ry = b.ry ?? 0, v = Math.hypot(rx, ry); if (v > 0.01) { ax.set(ry / v, 0, -rx / v); o.quaternion.premultiply(dq.setFromAxisAngle(ax, (v * dt) / PR)); } if (b.rz) o.quaternion.premultiply(dq.setFromAxisAngle(ax.set(0, 1, 0), (-b.rz * dt) / PR)); } blobs.set(b.id, x + 0.3, 0.03, z + 0.3, { s: PR * 1.2 }); },
     hide(id) { if (!sinking.has(id)) balls[id]!.visible = false; blobs.hide(id); },
     sink(b) { const o = balls[b.id]!, x = o.position.x, z = o.position.z, p = poolWorld.pockets.map((q) => [q.x - X, q.y - Z] as Pt).reduce((a, q) => (Math.hypot(q[0] - x, q[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? q : a)); blobs.hide(b.id); const stop = s.tween(320, (k) => { const q = Math.min(1, k * 1.6); o.position.set(x + (p[0] - x) * q, PR - 7.5 * k * k, z + (p[1] - z) * q); }, (t) => t, 0, () => { sinking.delete(b.id); o.visible = false; }); sinking.set(b.id, stop); },
