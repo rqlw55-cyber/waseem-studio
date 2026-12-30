@@ -6,8 +6,14 @@ import { BONES, buildClips, limb, type Rest } from './poses';
 import type { Shot } from '../../shared/tennis/config';
 export const SWEET = 0.42;
 export interface Rig { scene: T.Group; rest: Rest; clips: ReturnType<typeof buildClips> }
+/** تنزيل يراقب التقدم: لو تجمّد الملف 8 ثوانٍ يلغيه ويعيد، بدل ما تعلق شاشة التحميل. */
+async function grab(url: string, progress?: (k: number) => void, left = 3): Promise<ArrayBuffer> {
+  const c = new AbortController(); let t = 0; const live = () => { clearTimeout(t); t = window.setTimeout(() => c.abort(), 8000); };
+  try { live(); const r = await fetch(url, { signal: c.signal }); if (!r.ok || !r.body) throw new Error(`${url} ${r.status}`); const total = Number(r.headers.get('content-length')) || 0, rd = r.body.getReader(), parts: Uint8Array[] = []; let n = 0; for (;;) { live(); const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; progress?.(total ? Math.min(1, n / total) : 0.5); } const out = new Uint8Array(n); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return out.buffer; }
+  catch (e) { if (left <= 1) throw e; return grab(url, progress, left - 1); } finally { clearTimeout(t); }
+}
 export async function loadRig(url: string, progress?: (k: number) => void): Promise<Rig> {
-  const g = await new GLTFLoader().loadAsync(url, (e) => progress?.(e.total ? e.loaded / e.total : 0.5)); const pos: Rest['pos'] = {}, par: Rest['par'] = {}; g.scene.updateMatrixWorld(true); for (const b of BONES) { const o = g.scene.getObjectByName(b)!; pos[b] = o.getWorldPosition(new T.Vector3()); par[b] = o.parent && BONES.includes(o.parent.name) ? o.parent.name : ''; } const gr = g.scene.getObjectByName('grip')!; const rest = { pos, par, gripP: gr.position.clone(), gripQ: gr.quaternion.clone() }; return { scene: g.scene, rest, clips: buildClips(rest) };
+  const g = await new GLTFLoader().parseAsync(await grab(url, progress), ''); const pos: Rest['pos'] = {}, par: Rest['par'] = {}; g.scene.updateMatrixWorld(true); for (const b of BONES) { const o = g.scene.getObjectByName(b)!; pos[b] = o.getWorldPosition(new T.Vector3()); par[b] = o.parent && BONES.includes(o.parent.name) ? o.parent.name : ''; } const gr = g.scene.getObjectByName('grip')!; const rest = { pos, par, gripP: gr.position.clone(), gripQ: gr.quaternion.clone() }; return { scene: g.scene, rest, clips: buildClips(rest) };
 }
 export function racketGeometry() {
   const parts: [T.BufferGeometry, number][] = [], el = (rx: number, ry: number, cy: number, r: number) => { const pts: T.Vector3[] = []; for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; pts.push(new T.Vector3(Math.cos(a) * rx, cy + Math.sin(a) * ry, 0)); } return new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 44, r, 6, true); };

@@ -29,3 +29,6 @@ test('الكمبيوتر: الكيبورد يرمي ويرسل، والكتم ي
 });
 test('الإدارة: أرضية التنس الافتراضية وإخفاء اللعبة', async ({ browser }) => { const a = await admin(browser); await a.click('.adm nav >> text=الألعاب'); await a.click('[aria-label="أرضية التنس"] >> text=ترابي'); await expect(a.locator('[aria-label="أرضية التنس"] [aria-checked=true], [aria-label="أرضية التنس"] [aria-pressed=true], [aria-label="أرضية التنس"] .on').first()).toContainText('ترابي'); });
 test('حساب الكرة في المتصفح يطابق الخادم بالبت: 10,000 ضربة', async ({ page }) => { const js = (await build({ entryPoints: ['tests/e2e/tennis-hash.ts'], bundle: true, format: 'iife', globalName: 'TH', write: false })).outputFiles[0]!.text; expect(await page.evaluate(`${js};TH.shotsHash()`)).toBe(shotsHash()); });
+test('ملف اللاعب يتجمد أثناء التنزيل: يُعاد تلقائيًا ولا تعلق شاشة التحميل', async ({ browser }) => {
+  const p = await guest(browser, 'بطيء', 0, 7, wide); await prep(p); let n = 0; await p.route('**/player.glb', async (r) => { if (n++) await r.continue(); }); await vsBot(p, 'قصيرة'); await p.click('text=انزل الملعب'); await up(p); expect(n).toBe(2);
+});
