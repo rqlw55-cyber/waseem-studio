@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, connect, device, getState, ls, send, set, signIn, signOut, toast, transport, useApp, type Msg, type Tour } from './net';
 import { META, countLabel } from './meta';
+import { warm } from './games';
 import { Art, Avatar, Btn, Icon, Logo, Seg, Sheet, useNow } from './ui';
 import { isMuted, setMuted, sfx } from './sound';
 import { RoomScreen } from './room';
@@ -86,6 +87,7 @@ function Games({ open }: { open: (id: string) => void }) {
   return <><h1>الألعاب</h1><OpenRooms /><Seg label="تصفية" v={f} set={setF} items={[['all', 'الكل'], ['solo', 'فردي'], ['two', 'لاعبان'], ['four', '4 فأكثر']]} /><div className="grid">{L.map((g) => <GameCard key={g} id={g} onClick={() => open(g)} />)}</div></>;
 }
 function GameSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  useEffect(() => warm(id), [id]);
   const m = META[id]!, people = useApp((s) => s.lobby?.people ?? []), free = people.filter((p) => !p.busy), [v, setV] = useState(m.variants[0]!.id), vr = m.variants.find((x) => x.id === v)!, [n, setN] = useState(m.bots ? Math.max(2, vr.players.includes(4) && id === 'baloot' ? 4 : vr.players[0]!) : vr.players[0]!), [who, setWho] = useState(false);
   const num = vr.players.includes(n) ? n : vr.players[0]!; const go = (o: any) => { ls.set('fmp.last', id); send({ game: id, variant: v, players: num, ...o }); onClose(); };
   return <Sheet onClose={onClose} title={m.name} className="game"><div className="gs-hero" style={{ background: m.bg, color: m.fg }}><Art id={id} /><h2>{m.name}</h2><p>{m.tagline}</p></div>

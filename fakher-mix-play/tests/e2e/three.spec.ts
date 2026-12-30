@@ -1,0 +1,33 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CTL, guest, open, room, touch } from './kit';
+/* المجسمات داخل متصفح كروميوم بمحاكاة جوال، وليست أجهزة حقيقية. */
+test.skip(!!process.env.FLAT, 'للنسخة المجسمة فقط');
+const state = async (code: string) => (await fetch(`${CTL}/state?code=${code}`)).json(), data = (p: Page, k: string) => p.locator('.g3c').evaluate((c: any, k) => c.dataset[k], k);
+const ready = '.pw:not(.off)';
+async function pull(p: Page, k: number) { const b = (await p.locator('.pw').boundingBox())!, tall = b.height > b.width, P = (q: number): [number, number] => (tall ? [b.x + b.width / 2, b.y + 16 + (b.height - 32) * q] : [b.x + b.width - 16 - (b.width - 32) * q, b.y + b.height / 2]); await p.mouse.move(...P(0)); await p.mouse.down(); await p.mouse.move(...P(k), { steps: 4 }); await p.mouse.up(); }
+const vsBot = async (p: Page, g: string) => { await open(p, g); await p.click('text=العب ضد الكمبيوتر'); await expect(p.locator('.room.playing')).toBeVisible(); await expect(p.locator('.g3c[data-ready]')).toBeVisible({ timeout: 20_000 }); };
+
+for (const g of ['carrom', 'pool', 'ludo']) test(`كاملة ضد الكمبيوتر: ${g}`, async ({ browser }) => {
+  test.setTimeout(900_000); const p = await guest(browser, `فردي ${g}`, 0, ['carrom', 'pool', 'ludo'].indexOf(g)); await vsBot(p, g); let mine = 0, worst = 0; const end = Date.now() + 870_000;
+  while (Date.now() < end && !(await p.locator('.end').count())) {
+    if (g === 'ludo') { if (await p.evaluate(() => { const l = [...document.querySelectorAll<HTMLElement>('.hot')]; if (!document.querySelector('.turn.me') || !l.length) return false; l[Math.floor(Math.random() * l.length)]!.click(); return true; })) mine++; await p.waitForTimeout(60); continue; }
+    if (await p.locator(ready).count()) { await pull(p, 0.35 + Math.random() * 0.5).catch(() => {}); mine++; } worst = Math.max(worst, +((await data(p, 'drift').catch(() => '0')) ?? 0)); await p.waitForTimeout(250);
+  }
+  await expect(p.locator('.end')).toBeVisible(); await expect(p.locator('.end')).toContainText('العب مرة ثانية'); expect(mine).toBeGreaterThan(1); expect(worst).toBeLessThan(1e-3); expect((p as any).errs).toEqual([]); console.log(`${g}: ${mine} حركة من اللاعب، فرق المحاكاة ${worst}`);
+});
+for (const g of ['carrom', 'pool']) test(`جهازان: نفس مواقع القطع بعد كل ضربة، والعودة بعد انقطاع الشبكة: ${g}`, async ({ browser }) => {
+  const ps = await Promise.all([guest(browser, `أ ${g}`, 0, 5), guest(browser, `ب ${g}`, 0, 6)]), c = await room(ps, g); for (const p of ps) await expect(p.locator('.g3c[data-ready]')).toBeVisible({ timeout: 20_000 });
+  const shot = async (k: number) => { let who = -1; await expect.poll(async () => (who = (await Promise.all(ps.map((p) => p.locator(ready).count()))).indexOf(1)), { timeout: 40_000 }).toBeGreaterThanOrEqual(0); const n = await Promise.all(ps.map(async (p) => +((await data(p, 'shots')) ?? 0))), was = (await state(c)).state.shots; await pull(ps[who]!, k); await expect.poll(async () => (await state(c)).state.shots).toBe(was + 1); for (const [i, p] of ps.entries()) { await expect.poll(async () => +((await data(p, 'shots')) ?? 0), { timeout: 40_000 }).toBe(n[i]! + 1); expect(+(await data(p, 'drift'))!).toBeLessThan(1e-3); } };
+  await shot(0.85); await shot(0.6); await ps[1]!.context().setOffline(true); await ps[1]!.waitForTimeout(500); await ps[1]!.context().setOffline(false); const before = (await state(c)).state; await ps[1]!.reload(); await expect(ps[1]!.locator('.g3c[data-ready]')).toBeVisible({ timeout: 25_000 }); expect((await state(c)).state.shots).toBe(before.shots); await shot(0.7); for (const p of ps) expect((p as any).errs).toEqual([]);
+});
+test('الكيرم: التصويب ثابت، والإلغاء، والسحب من المضرب، وتدوير الشاشة', async ({ browser }) => {
+  const p = await guest(browser, 'مصوّب', 0, 7); await vsBot(p, 'carrom'); await expect(p.locator(ready)).toBeVisible({ timeout: 40_000 }); const c = (await p.locator('.g3c').boundingBox())!, at = (x: number, y: number): [number, number] => [c.x + c.width * x, c.y + c.height * y], dir = () => data(p, 'dir');
+  await p.mouse.move(...at(0.5, 0.35)); await p.mouse.down(); await p.mouse.move(...at(0.62, 0.35), { steps: 5 }); await p.mouse.up(); const d = await dir(); expect(d).toBeTruthy();
+  await p.waitForTimeout(400); expect(await dir()).toBe(d); await p.mouse.move(...at(0.2, 0.7), { steps: 5 }); expect(await dir()).toBe(d); // حركة بدون ضغط لا تغيّر شيئًا
+  await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); expect(await dir()).toBe(d); const b = (await p.locator('.g3c').boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(391); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); expect(await dir()).toBe(d);
+  // سحب شريط القوة ثم الخروج بعيدًا عنه = إلغاء
+  const w = (await p.locator('.pw').boundingBox())!; await p.mouse.move(w.x + w.width - 16, w.y + w.height / 2); await p.mouse.down(); await p.mouse.move(w.x + 60, w.y + w.height / 2, { steps: 4 }); expect(+(await p.locator('.pw').getAttribute('aria-valuenow'))!).toBeGreaterThan(50); await p.mouse.move(w.x + 60, w.y - 260, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(500); await expect(p.locator(ready)).toBeVisible(); expect(await dir()).toBe(d);
+  expect((p as any).errs).toEqual([]);
+});
+test('تعطل بطاقة الرسوم: تنتقل اللعبة للنسخة المسطحة وتكمل', async ({ browser }) => { const p = await guest(browser, 'بديل', 0, 8); await vsBot(p, 'connect4'); await expect(p.locator('.hot').first()).toBeAttached({ timeout: 30_000 }); await touch(p, '.hot'); await p.locator('.g3c').evaluate((c: HTMLCanvasElement) => (c.getContext('webgl2') as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!.loseContext()); await expect(p.locator('.cols button').first()).toBeVisible({ timeout: 9000 }); await expect(p.locator('.cols button:enabled').first()).toBeVisible({ timeout: 20_000 }); await p.locator('.cols button:enabled').first().click(); expect((p as any).errs).toEqual([]); });
+test('الرسم يتوقف لما تكون الطاولة ثابتة، وتُحرر الذاكرة عند الخروج', async ({ browser }) => { const p = await guest(browser, 'ساكن', 0, 9); await vsBot(p, 'ludo'); await expect(p.locator('.turn.me')).toBeVisible({ timeout: 40_000 }); await p.waitForTimeout(1500); const n = await p.evaluate(() => new Promise<number>((r) => { let n = 0; const G = WebGL2RenderingContext.prototype as any, o = G.drawElements; G.drawElements = function (...a: any[]) { n++; return o.apply(this, a); }; setTimeout(() => r(n), 1200); })); expect(n).toBe(0); await p.click('.rbar .ib'); await p.click('.sheet .btn.bad'); await expect(p.locator('.hall')).toBeVisible(); expect(await p.locator('.g3c').count()).toBe(0); });

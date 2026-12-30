@@ -4,7 +4,7 @@ import { sfx } from './sound';
 
 export interface SeatV { id: string | null; nick: string; avatar: number; bot: boolean; table: string; on: boolean }
 export interface Msg { id: string; pid: string; nick: string; avatar: number; text: string; at: number }
-export interface RoomV { code: string; gameId: string; variant: string; visibility: string; status: 'lobby' | 'playing' | 'ended'; quick: boolean; tour: string; host: boolean; seat: number; seq: number; game: number; now: number; deadline: number; seats: (SeatV | null)[]; actors: number[]; state: any; result: { winners: number[]; scores?: number[]; reason: string; draw?: boolean } | null; points: number[]; again: number; voted: boolean; chat: Msg[] }
+export interface RoomV { code: string; gameId: string; variant: string; visibility: string; status: 'lobby' | 'playing' | 'ended'; quick: boolean; tour: string; host: boolean; seat: number; seq: number; turn: number; game: number; now: number; deadline: number; seats: (SeatV | null)[]; actors: number[]; state: any; result: { winners: number[]; scores?: number[]; reason: string; draw?: boolean } | null; points: number[]; again: number; voted: boolean; chat: Msg[] }
 export interface Me { id: string; nick: string; avatar: number; table: string; tableId: string; branch: string; branchId: string; blocked: string[]; expiresAt: number }
 export interface Board { players: { nick: string; avatar: number; pts: number; wins: number }[]; tables: { name: string; pts: number }[] }
 export interface Tour { id: string; name: string; gameId: string; status: string; size: number; cross: boolean; players: { id: string; nick: string; avatar: number; branch: string }[]; rounds: { a: string; b: string; ids: string[]; winner: string; live: boolean }[][] }
@@ -46,7 +46,9 @@ export function connect() {
   s.onclose = () => { if (ws !== s) return; ws = null; clearInterval(beat); if (!st.token) return; set({ link: st.me ? 'lost' : 'off' }); timer = window.setTimeout(connect, Math.min(6000, 400 * 1.7 ** tries++)); };
 }
 export const send = (m: any) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); else if (m.t !== 'ping') toast('نحاول إعادة الاتصال...', true); };
-export const act = (a: any) => send({ t: 'act', a, game: st.room?.game });
+let lastAct = 0;
+/** كل حركة تحمل: المباراة، الدور، إصدار الحالة، ورقمًا متسلسلًا يمنع تكرارها. */
+export const act = (a: any) => { lastAct = Math.max(Date.now(), lastAct + 1); send({ t: 'act', a, game: st.room?.game, turn: st.room?.turn, v: st.room?.seq, n: lastAct }); };
 export function signIn(token: string) { ls.set(KEY, token); set({ token, ended: '' }); ws?.close(); ws = null; connect(); }
 export function signOut(msg = '') { ls.set(KEY, ''); const w = ws; ws = null; w?.close(); set({ token: '', me: null, room: null, lobby: null, chat: [], invites: [], ended: msg, link: 'off' }); }
 /** بعد الرجوع من واتساب أو قفل الشاشة قد يبقى الاتصال مفتوحًا شكلًا وهو ميت: نتأكد منه ونفتح غيره. */

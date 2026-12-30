@@ -1,8 +1,8 @@
 import { type Engine, must, isNum } from './types';
 import { type Body, type World, simulate, free, freeSpot } from './physics';
 
-export const CW = 74, CR = 1.75, SR = 2.3, BASE = 11, BX = 24, CMAX = 260;
-export const carromWorld: World = { w: CW, h: CW, friction: 60, cushion: 0.72, bounce: 0.86, pockets: [[1.6, 1.6], [72.4, 1.6], [1.6, 72.4], [72.4, 72.4]].map(([x, y]) => ({ x: x!, y: y!, r: 2.9 })) };
+export const CW = 74, CR = 1.6, SR = 2.05, BASE = 11, BX = 24, CMAX = 260;
+export const carromWorld: World = { w: CW, h: CW, friction: 60, cushion: 0.72, bounce: 0.86, pockets: [[2.3, 2.3], [71.7, 2.3], [2.3, 71.7], [71.7, 71.7]].map(([x, y]) => ({ x: x!, y: y!, r: 2.6 })) };
 /** 0 المضرب، 1..9 أبيض، 10 الملكة، 11..19 أسود */
 export const coin = (id: number) => (id === 0 ? 'striker' : id < 10 ? 'white' : id === 10 ? 'queen' : 'black');
 interface S { n: number; coins: Body[]; turn: number; queen: 'board' | 'pending' | 'white' | 'black'; shot: { id: number; seat: number; start: Body[]; note: string; ms: number } | null; shots: number; winner: number; pts: number; why: string }

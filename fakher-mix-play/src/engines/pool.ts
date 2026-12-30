@@ -1,13 +1,13 @@
 import { type Engine, must, isNum } from './types';
 import { type Body, type World, type Ev, simulate, free, freeSpot } from './physics';
 
-export const PR = 1.45, PW = 100, PH = 50, MAXV = 230;
+export const PR = 1.7, PW = 100, PH = 50, MAXV = 230;
 export const poolWorld: World = {
-  w: PW, h: PH, friction: 36, cushion: 0.76, bounce: 0.95,
-  pockets: [{ x: -0.4, y: -0.4, r: 3 }, { x: 50, y: -1.1, r: 2.75 }, { x: 100.4, y: -0.4, r: 3 }, { x: -0.4, y: 50.4, r: 3 }, { x: 50, y: 51.1, r: 2.75 }, { x: 100.4, y: 50.4, r: 3 }],
+  w: PW, h: PH, friction: 32, slide: 150, cushion: 0.76, bounce: 0.95,
+  pockets: [{ x: -0.4, y: -0.4, r: 3.3 }, { x: 50, y: -1.2, r: 3.05 }, { x: 100.4, y: -0.4, r: 3.3 }, { x: -0.4, y: 50.4, r: 3.3 }, { x: 50, y: 51.2, r: 3.05 }, { x: 100.4, y: 50.4, r: 3.3 }],
 };
 interface S { balls: Body[]; turn: number; group: ('solid' | 'stripe' | null)[]; hand: boolean; breaking: boolean; shot: { id: number; seat: number; start: Body[]; note: string; ms: number; foul: boolean } | null; shots: number; winner: number; why: string }
-export type PoolShot = { dx: number; dy: number; p: number; x?: number; y?: number };
+export type PoolShot = { dx: number; dy: number; p: number; x?: number; y?: number; /** موضع رأس العصا على الكرة: جانبي ورأسي، من -1 إلى 1 */ sx?: number; sy?: number };
 export const kind = (id: number) => (id === 0 ? 'cue' : id === 8 ? 'eight' : id < 8 ? 'solid' : 'stripe');
 const left = (s: S, seat: number) => s.balls.filter((b) => !b.in && kind(b.id) === s.group[seat]).length;
 export const legalFirst = (s: S, seat: number) => (s.group[seat] ? (left(s, seat) ? s.group[seat]! : 'eight') : 'open');
@@ -15,7 +15,10 @@ export const legalFirst = (s: S, seat: number) => (s.group[seat] ? (left(s, seat
 export function poolStart(s: Pick<S, 'balls'>, a: PoolShot): Body[] {
   const b = s.balls.map((x) => ({ ...x, vx: 0, vy: 0 })), c = b.find((x) => x.id === 0)!;
   if (a.x !== undefined) { c.x = a.x; c.y = a.y!; }
-  c.in = false; c.vx = a.dx * a.p * MAXV; c.vy = a.dy * a.p * MAXV; return b;
+  c.in = false; c.vx = a.dx * a.p * MAXV; c.vy = a.dy * a.p * MAXV;
+  if (a.sy) { c.rx = c.vx * a.sy * 0.9; c.ry = c.vy * a.sy * 0.9; }
+  if (a.sx) c.rz = -a.sx * a.p * MAXV * 0.7;
+  return b;
 }
 const first = (ev: Ev[]) => { const h = ev.find((e) => e.t === 'hit' && (e.a === 0 || e.b === 0)); return h?.t === 'hit' ? (h.a === 0 ? h.b : h.a) : -1; };
 
@@ -32,6 +35,7 @@ export const pool: Engine<S, PoolShot> = {
   apply(s, seat, a) {
     must(a && isNum(a.dx, -1.001, 1.001) && isNum(a.dy, -1.001, 1.001) && isNum(a.p, 0.02, 1), 'ضربة غير صحيحة');
     must(Math.abs(a.dx * a.dx + a.dy * a.dy - 1) < 0.01, 'اتجاه غير صحيح');
+    must((a.sx === undefined || isNum(a.sx, -1, 1)) && (a.sy === undefined || isNum(a.sy, -1, 1)) && (a.sx ?? 0) ** 2 + (a.sy ?? 0) ** 2 <= 1.01, 'دوران غير صحيح');
     if (a.x !== undefined || a.y !== undefined) {
       must(s.hand, 'الكرة البيضاء مو بيدك');
       must(isNum(a.x, PR, s.breaking ? 25 : PW - PR) && isNum(a.y, PR, PH - PR) && free(s.balls, a.x, a.y, PR, 0), 'مكان الكرة غير مسموح');

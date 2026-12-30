@@ -6,9 +6,9 @@ import { HOME, SAFE } from '../../engines/ludo';
 import { TRACK, GATE, LANE } from '../../engines/jackaroo';
 
 /* ───── لودو ───── */
-const TR: [number, number][] = []; { const L = (x: number, y: number, dx: number, dy: number, n: number) => { for (let i = 0; i < n; i++) TR.push([x + dx * i, y + dy * i]); }; L(1, 6, 1, 0, 5); L(6, 5, 0, -1, 6); L(7, 0, 0, 0, 1); L(8, 0, 0, 1, 6); L(9, 6, 1, 0, 6); L(14, 7, 0, 0, 1); L(14, 8, -1, 0, 6); L(8, 9, 0, 1, 6); L(7, 14, 0, 0, 1); L(6, 14, 0, -1, 6); L(5, 8, -1, 0, 6); L(0, 7, 0, 0, 1); L(0, 6, 0, 0, 1); }
-const LN: [number, number, number, number][] = [[1, 7, 1, 0], [7, 1, 0, 1], [13, 7, -1, 0], [7, 13, 0, -1]], BS = [[0, 0], [9, 0], [9, 9], [0, 9]] as const, IN = [[1.6, 1.6], [3.4, 1.6], [1.6, 3.4], [3.4, 3.4]] as const;
-const ludoXY = (c: number, i: number, p: number): [number, number] => p === -1 ? [BS[c]![0] + IN[i]![0], BS[c]![1] + IN[i]![1]] : p > 50 ? [LN[c]![0] + LN[c]![2] * (p - 51), LN[c]![1] + LN[c]![3] * (p - 51)] : TR[(c * 13 + p) % 52]!;
+export const TR: [number, number][] = []; { const L = (x: number, y: number, dx: number, dy: number, n: number) => { for (let i = 0; i < n; i++) TR.push([x + dx * i, y + dy * i]); }; L(1, 6, 1, 0, 5); L(6, 5, 0, -1, 6); L(7, 0, 0, 0, 1); L(8, 0, 0, 1, 6); L(9, 6, 1, 0, 6); L(14, 7, 0, 0, 1); L(14, 8, -1, 0, 6); L(8, 9, 0, 1, 6); L(7, 14, 0, 0, 1); L(6, 14, 0, -1, 6); L(5, 8, -1, 0, 6); L(0, 7, 0, 0, 1); L(0, 6, 0, 0, 1); }
+export const LN: [number, number, number, number][] = [[1, 7, 1, 0], [7, 1, 0, 1], [13, 7, -1, 0], [7, 13, 0, -1]], BS = [[0, 0], [9, 0], [9, 9], [0, 9]] as const, IN = [[1.6, 1.6], [3.4, 1.6], [1.6, 3.4], [3.4, 3.4]] as const;
+export const ludoXY = (c: number, i: number, p: number): [number, number] => p === -1 ? [BS[c]![0] + IN[i]![0], BS[c]![1] + IN[i]![1]] : p > 50 ? [LN[c]![0] + LN[c]![2] * (p - 51), LN[c]![1] + LN[c]![3] * (p - 51)] : TR[(c * 13 + p) % 52]!;
 export function Ludo({ st, seat, my, act }: P) {
   const [pos, setPos] = useState<number[][]>(st.pos), [roll, setRoll] = useState(false), t = useRef<number[]>([]);
   useEffect(() => { t.current.forEach(clearTimeout); t.current = []; const m = st.moved, cur = pos;
@@ -27,17 +27,22 @@ export function Ludo({ st, seat, my, act }: P) {
 
 /* ───── جاكارو ───── */
 /** 76 حفرة بمسافات متساوية على مستطيل مدوّر، تبدأ من منتصف الأسفل باتجاه عقارب الساعة. */
-const RIM: [number, number][] = (() => { const h = 44, r = 19, q = (Math.PI * r) / 2, l = 2 * (h - r), total = 4 * (l + q); return Array.from({ length: TRACK }, (_, k) => { let d = (k / TRACK) * total + l / 2, side = 0; while (d >= l + q) { d -= l + q; side++; } const a = d < l ? 0 : (d - l) / r, x = d < l ? h - r - d : -(h - r) - Math.sin(a) * r, y = d < l ? h : h - r + Math.cos(a) * r, t = (side % 4) * (Math.PI / 2), c = Math.round(Math.cos(t)), n = Math.round(Math.sin(t)); return [x * c - y * n, x * n + y * c] as [number, number]; }); })();
-const jkLab = (o: any) => o.k === 'out' ? 'إخراج بلية' : o.k === 'fwd' ? `${o.n} للأمام` : o.k === 'back' ? '4 للخلف' : o.k === 'five' ? '5 للأمام' : o.k === 'swap' ? 'تبديل' : o.k === 'split' ? `${o.n} + ${o.n2}` : o.k === 'burn' ? 'حرق ورقة على اللي بعدك' : 'ارمِ الورقة';
-const CARD_TIP: Record<string, string> = { A: 'تخرج بلية أو تمشي 1 أو 11', K: 'تخرج بلية أو تمشي 13 وتكنس', Q: 'تمشي 12', J: 'تمشي 11 أو تبدّل', T: 'تمشي 10 أو تحرق ورقة', 7: 'تمشي 7 أو تنقسم على بليتين', 5: 'تحرّك أي بلية 5', 4: 'ترجع 4 للخلف' };
-export function Jackaroo({ st, seat, my, act, r }: P) {
-  const [c, setC] = useState(-1), [picks, setPicks] = useState<string[]>([]); useEffect(() => { setC(-1); setPicks([]); }, [st]); useEffect(() => { if (st.last) { sfx.card(); if (st.last.hits.length) setTimeout(sfx.lose, 300); else sfx.place(); } }, [st.last]);
-  const base = st.colors[Math.max(0, seat)] * 19, rim = (abs: number) => RIM[(abs - base + 6 * TRACK - 2) % TRACK]!;
-  const spot = (s: number, i: number): [number, number] => { const col = st.colors[s], p = st.pos[s][i]; if (p >= LANE) { const [x, y] = rim(col * 19 + GATE), k = 1 - (p - LANE + 1) * 0.155; return [x * k, y * k]; } if (p >= 0) return rim(col * 19 + p); const [x, y] = rim(col * 19 + 8), k = 0.7; return [x * k + (i % 2 ? 3.2 : -3.2), y * k + (i > 1 ? 3.2 : -3.2)]; };
+export const RIM: [number, number][] = (() => { const h = 44, r = 19, q = (Math.PI * r) / 2, l = 2 * (h - r), total = 4 * (l + q); return Array.from({ length: TRACK }, (_, k) => { let d = (k / TRACK) * total + l / 2, side = 0; while (d >= l + q) { d -= l + q; side++; } const a = d < l ? 0 : (d - l) / r, x = d < l ? h - r - d : -(h - r) - Math.sin(a) * r, y = d < l ? h : h - r + Math.cos(a) * r, t = (side % 4) * (Math.PI / 2), c = Math.round(Math.cos(t)), n = Math.round(Math.sin(t)); return [x * c - y * n, x * n + y * c] as [number, number]; }); })();
+export const jkLab = (o: any) => o.k === 'out' ? 'إخراج بلية' : o.k === 'fwd' ? `${o.n} للأمام` : o.k === 'back' ? '4 للخلف' : o.k === 'five' ? '5 للأمام' : o.k === 'swap' ? 'تبديل' : o.k === 'split' ? `${o.n} + ${o.n2}` : o.k === 'burn' ? 'حرق ورقة على اللي بعدك' : 'ارمِ الورقة';
+export const CARD_TIP: Record<string, string> = { A: 'تخرج بلية أو تمشي 1 أو 11', K: 'تخرج بلية أو تمشي 13 وتكنس', Q: 'تمشي 12', J: 'تمشي 11 أو تبدّل', T: 'تمشي 10 أو تحرق ورقة', 7: 'تمشي 7 أو تنقسم على بليتين', 5: 'تحرّك أي بلية 5', 4: 'ترجع 4 للخلف' };
+/** منطق اختيار الورقة ثم البلية، مشترك بين العرضين. */
+export function useJack({ st, act }: P) {
+  const [c, setC] = useState(-1), [picks, setPicks] = useState<string[]>([]); useEffect(() => { setC(-1); setPicks([]); }, [st]); useEffect(() => { if (st.last) { sfx.card(); if (st.last.hits.length) setTimeout(sfx.lose, 300); } }, [st.last]);
   const seqOf = (o: any): string[] => (o.k === 'discard' || o.k === 'burn' ? [] : o.k === 'swap' ? [`${o.s},${o.i}`, `${o.s2},${o.i2}`] : o.k === 'split' ? [`${o.s},${o.i}`, `${o.s},${o.i2}`] : [`${o.s},${o.i}`]);
   const opts = useMemo(() => (st.legal as any[]).filter((o) => o.c === c), [st, c]), cur = opts.filter((o) => { const q = seqOf(o); return picks.every((x, k) => q[k] === x); }), full = cur.filter((o) => seqOf(o).length === picks.length), nextM = new Set(cur.map((o) => seqOf(o)[picks.length]).filter(Boolean)), must = st.legal[0]?.k === 'discard';
   const tap = (k: string) => { sfx.tap(); if (nextM.has(k)) { const p = [...picks, k], m = opts.filter((o) => { const q = seqOf(o); return p.every((x, j) => q[j] === x); }); if (m.length === 1 && seqOf(m[0]).length === p.length) act(m[0]); else setPicks(p); } else setPicks([]); };
   const pickCard = (i: number) => { sfx.card(); setPicks([]); setC(i === c ? -1 : i); };
+  return { c, picks, opts, full, nextM, must, tap, pickCard };
+}
+export function Jackaroo(p: P) {
+  const { st, seat, my, act, r } = p, { c, picks, full, nextM, must, tap, pickCard } = useJack(p);
+  const base = st.colors[Math.max(0, seat)] * 19, rim = (abs: number) => RIM[(abs - base + 6 * TRACK - 2) % TRACK]!;
+  const spot = (s: number, i: number): [number, number] => { const col = st.colors[s], p = st.pos[s][i]; if (p >= LANE) { const [x, y] = rim(col * 19 + GATE), k = 1 - (p - LANE + 1) * 0.155; return [x * k, y * k]; } if (p >= 0) return rim(col * 19 + p); const [x, y] = rim(col * 19 + 8), k = 0.7; return [x * k + (i % 2 ? 3.2 : -3.2), y * k + (i > 1 ? 3.2 : -3.2)]; };
   return <div className="jk"><svg viewBox="-50 -50 100 100"><rect x="-49.500" y="-49.500" width="99" height="99" rx="20" fill="#0e0e0e" /><rect x="-48" y="-48" width="96" height="96" rx="19" fill="#2a2d31" /><rect x="-38" y="-38" width="76" height="76" rx="14" fill="#1c1e21" />
     {RIM.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.500" fill="#0e0e0e" />)}
     {st.colors.map((col: number, s: number) => { const [sx, sy] = rim(col * 19), [bx, by] = rim(col * 19 + 8); return <g key={s}><circle cx={sx} cy={sy} r="2.300" fill="none" stroke={PC[col]} strokeWidth="1" /><circle cx={bx * 0.7} cy={by * 0.7} r="8.200" fill={PC[col]} opacity=".32" />{[0, 1, 2, 3].map((i) => { const [x, y] = rim(col * 19 + GATE), k = 1 - (i + 1) * 0.155; return <circle key={i} cx={x * k} cy={y * k} r="2" fill="#0e0e0e" stroke={PC[col]} strokeWidth=".8" />; })}</g>; })}
@@ -48,9 +53,9 @@ export function Jackaroo({ st, seat, my, act, r }: P) {
 }
 
 /* ───── دومينو ───── */
-const DP: Record<number, number[]> = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+export const DP: Record<number, number[]> = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const Half = ({ v, x, y }: { v: number; x: number; y: number }) => <>{DP[v]!.map((k) => <circle key={k} cx={x + 0.25 + (k % 3) * 0.25} cy={y + 0.25 + Math.floor(k / 3) * 0.25} r=".085" fill="#131517" />)}</>;
-const Tile = ({ a, b, flat }: { a: number; b: number; flat?: boolean }) => <g><rect x=".03" y=".05" width={flat ? 1.94 : 0.94} height={flat ? 0.94 : 1.94} rx=".16" fill="#0004" /><rect x=".03" y=".02" width={flat ? 1.94 : 0.94} height={flat ? 0.94 : 1.94} rx=".16" fill="#ffffff" />{flat ? <path d="M1 .18V.8" stroke="#9aa1a8" strokeWidth=".05" /> : <path d="M.18 1H.82" stroke="#9aa1a8" strokeWidth=".05" />}<Half v={a} x={0} y={0} /><Half v={b} x={flat ? 1 : 0} y={flat ? 0 : 1} /></g>;
+export const Tile = ({ a, b, flat }: { a: number; b: number; flat?: boolean }) => <g><rect x=".03" y=".05" width={flat ? 1.94 : 0.94} height={flat ? 0.94 : 1.94} rx=".16" fill="#a89a80" /><rect x=".03" y=".02" width={flat ? 1.94 : 0.94} height={flat ? 0.94 : 1.94} rx=".16" fill="#ede4d2" />{flat ? <path d="M1 .18V.8" stroke="#9aa1a8" strokeWidth=".05" /> : <path d="M.18 1H.82" stroke="#9aa1a8" strokeWidth=".05" />}<Half v={a} x={0} y={0} /><Half v={b} x={flat ? 1 : 0} y={flat ? 0 : 1} /></g>;
 function snake(line: number[][], W: number) { const out: { x: number; y: number; a: number; b: number; flat: boolean }[] = []; let x = 0, y = 0, dir = 1; for (const [a, b] of line as [number, number][]) { const dbl = a === b, w = dbl ? 1 : 2; if (dir > 0 ? x + w > W : x - w < 0) { y += 2.2; dir = -dir; x = dir > 0 ? 0 : W; } out.push({ x: dir > 0 ? x : x - w, y: dbl ? y - 0.5 : y, a: dir > 0 ? a : b, b: dir > 0 ? b : a, flat: !dbl }); x += dir * w; } return { out, h: y + 2 }; }
 export function Domino({ st, my, act, r }: P) {
   const [sel, setSel] = useState(-1); useEffect(() => { setSel(-1); }, [st]); useEffect(() => { if (st.line.length) sfx.place(); }, [st.line.length]);
@@ -65,7 +70,7 @@ export function Domino({ st, my, act, r }: P) {
 }
 
 /* ───── شطرنج ───── */
-const PIECE: Record<string, string> = {
+export const PIECE: Record<string, string> = {
   p: 'M20 9a5 5 0 0 1 3.200 8.800c2.600 1.400 3.300 3.200 1.300 4.200.4 4 1.800 6.500 4.500 8.500v4H11v-4c2.700-2 4.100-4.500 4.500-8.500-2-1-1.300-2.800 1.300-4.200A5 5 0 0 1 20 9z', r: 'M11 7h4v3h3V7h4v3h3V7h4v8l-3 2.500 1 11 3 2.500v4H10v-4l3-2.500 1-11L11 15z',
   n: 'M14 34.500c0-6 5.500-8 6-13.500-2.500 2-5 1.700-6 3.500-1 1.500-3.500 1-4-1C9.500 21 13 15 14.500 12.500L14 7l5 3c7 .5 12 6 12 15v9.500z', b: 'M20 4.500a2.300 2.300 0 0 1 1.700 3.800C25.500 11 27 14 27 17c0 2.500-1.300 4.300-3 5.500l1 6 5 2.500v3.500H10V31l5-2.500 1-6c-1.700-1.200-3-3-3-5.500 0-3 1.500-6 5.300-8.700A2.300 2.300 0 0 1 20 4.500zM19 13v2.500h-2.500v2H19V20h2v-2.500h2.500v-2H21V13z',
   q: 'M20 5a2.400 2.400 0 0 1 1.200 4.500L24 16l4.500-5a2.300 2.300 0 1 1 2.500 1.200L28.500 25l-1 3 2.500 3v3.500H10V31l2.500-3-1-3L9 12.200A2.300 2.300 0 1 1 11.500 11l4.500 5 2.800-6.500A2.400 2.400 0 0 1 20 5z', k: 'M18.500 3.500h3V6H24v3h-2.500v2.600c1.500.4 2.500 1.500 2.800 3 3.500-2 8.200-.5 8.200 4 0 4-3 6.500-5 8.900l2.500 3.500v3.500H10V31l2.500-3.500c-2-2.400-5-4.900-5-8.900 0-4.500 4.700-6 8.200-4 .3-1.500 1.300-2.600 2.800-3V9H16V6h2.500z',
@@ -74,7 +79,7 @@ export function ChessView({ st, seat, my, act }: P) {
   const [sel, setSel] = useState(''); useEffect(() => { setSel(''); if (st.last) sfx.place(); }, [st.fen]);
   const white = st.white === Math.max(0, seat), rows = st.fen.split(' ')[0].split('/').map((x: string) => x.replace(/\d/g, (d) => '.'.repeat(+d))), sq = (x: number, y: number) => 'abcdefgh'[x]! + (8 - y), dst: string[] = sel ? st.legal[sel] ?? [] : [], [res, setRes] = useState(false);
   return <div className="chess"><div className="cb" dir="ltr">{Array.from({ length: 64 }, (_, k) => { const x = white ? k % 8 : 7 - (k % 8), y = white ? Math.floor(k / 8) : 7 - Math.floor(k / 8), s = sq(x, y), p = rows[y][x], go = dst.includes(s), own = my && st.legal[s], chk = st.check && p.toLowerCase() === 'k' && (p === 'K') === (st.fen.split(' ')[1] === 'w'); return <button key={s} aria-label={`${s}${p !== '.' ? ` ${p}` : ''}`} className={`${(x + y) % 2 ? 'dk' : ''} ${sel === s ? 'sel' : ''} ${st.last && (st.last.from === s || st.last.to === s) ? 'last' : ''} ${go ? 'go' : ''} ${chk ? 'chk' : ''}`} onClick={() => { if (go) act({ from: sel, to: s, promotion: 'q' }); else setSel(own && s !== sel ? s : ''); }}>{p !== '.' && <svg viewBox="0 0 40 40" className={p === p.toUpperCase() ? 'w' : 'b'}><path d={PIECE[p.toLowerCase()]} fillRule="evenodd" /></svg>}</button>; })}</div>
-    {!st.over && res ? <div className="row"><Btn kind="bad" className="sm" onClick={() => act({ k: 'resign' })}>تأكيد الاستسلام</Btn><Btn kind="soft" className="sm" onClick={() => setRes(false)}>رجوع</Btn></div> : <div className="cinfo"><span>{white ? 'تلعب بالأبيض' : 'تلعب بالعنابي'}</span>{st.check && !st.over && <b>كش!</b>}<span dir="ltr">{st.sans.slice(-3).join('  ')}</span>{my && !st.over && <button className="link" onClick={() => setRes(true)}>استسلام</button>}</div>}</div>;
+    {!st.over && res ? <div className="row"><Btn kind="bad" className="sm" onClick={() => act({ k: 'resign' })}>تأكيد الاستسلام</Btn><Btn kind="soft" className="sm" onClick={() => setRes(false)}>رجوع</Btn></div> : <div className="cinfo"><span>{white ? 'تلعب بالأبيض' : 'تلعب بالأسود'}</span>{st.check && !st.over && <b>كش!</b>}<span dir="ltr">{st.sans.slice(-3).join('  ')}</span>{my && !st.over && <button className="link" onClick={() => setRes(true)}>استسلام</button>}</div>}</div>;
 }
 
 /* ───── طاولة ───── */

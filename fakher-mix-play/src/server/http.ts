@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { extname, join, normalize } from 'node:path';
 import { WebSocketServer } from 'ws';
 import type { Conn, Platform } from './platform';
@@ -11,6 +12,8 @@ const ADMIN = `/${(env.ADMIN_PATH || 'admin').replace(/^\/+|\/+$/g, '')}`;
 const IPH = (env.CLIENT_IP_HEADER ?? '').toLowerCase(); // ترويسة يضبطها الوسيط نفسه، مثل cf-connecting-ip
 const ipOf = (r: IncomingMessage) => (IPH && String(r.headers[IPH] ?? '').trim()) || (env.TRUST_PROXY === '1' && String(r.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim()) || r.socket.remoteAddress?.replace(/^::ffff:/, '') || '';
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+/** ملفات الواجهة المضغوطة: أسماؤها تتغير مع كل بناء، فتبقى في الذاكرة. */
+const GZ = new Map<string, Buffer>();
 export const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
 
 /** يشغّل المنصة على منفذ واحد: الواجهة وواجهة البرمجة و WebSocket. */
@@ -24,7 +27,7 @@ export function serve(app: Platform, port: number) {
       res.writeHead(r.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...HEADERS }).end(JSON.stringify(r.body)); return;
     }
     const f = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, ''), ext = extname(f);
-    try { const data = await readFile(join(DIST, path.replace(/\/$/, '') === ADMIN ? 'admin.html' : f === '/admin.html' ? '404' : ext ? f : 'index.html')); res.writeHead(200, { 'content-type': MIME[ext || '.html'] ?? 'application/octet-stream', 'cache-control': f.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...HEADERS }).end(data); }
+    try { const data = await readFile(join(DIST, path.replace(/\/$/, '') === ADMIN ? 'admin.html' : f === '/admin.html' ? '404' : ext ? f : 'index.html')); const zip = f.startsWith('/assets/') && (ext === '.js' || ext === '.css') && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')); if (zip && !GZ.has(f)) GZ.set(f, gzipSync(data)); res.writeHead(200, { 'content-type': MIME[ext || '.html'] ?? 'application/octet-stream', 'cache-control': f.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(zip ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}), ...HEADERS }).end(zip ? GZ.get(f)! : data); }
     catch { res.writeHead(404, HEADERS).end('404'); }
   });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32_000, perMessageDeflate: { threshold: 1024 } });
