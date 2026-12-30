@@ -1,0 +1,7 @@
+/** 10,000 ضربة ببذرة ثابتة: مسار كل كرة ومكان ارتداداتها تُجمع ببصمة واحدة بتمثيل البت الكامل. تُشغَّل في Node وفي المتصفح وتُقارن. */
+import { Flight, rand } from '../../src/shared/tennis/sim'; import { smear, solve } from '../../src/shared/tennis/solve'; import type { Shot, Surface } from '../../src/shared/tennis/config';
+export function shotsHash(n = 10_000) {
+  const f = new Flight(), d = new DataView(new ArrayBuffer(8)); let a = 2166136261, b = 374761393; const add = (v: number) => { d.setFloat64(0, v); for (const w of [d.getUint32(0), d.getUint32(4)]) { a = Math.imul(a ^ w, 16777619); b = Math.imul((b ^ w) + (b << 6) + (b >>> 2), 1540483477); } }, S: Surface[] = ['night', 'hard', 'clay', 'grass'], K: Shot[] = ['flat', 'top', 'slice', 'lob', 'drop', 'serve', 'kick', 'sslice', 'smash', 'volley'];
+  for (let i = 0; i < n; i++) { const r = rand(20261230, i), k = K[i % K.length]!, s = i % 2 ? 1 : -1, hi = k === 'smash' || k === 'serve' || k === 'kick' || k === 'sslice', from = { x: (r() * 2 - 1) * 4.5, y: hi ? 2.5 + r() * 0.4 : 0.4 + r(), z: s * (8 + r() * 5) }, q = solve(from, (r() * 2 - 1) * 3.8, -s * (3 + r() * 8), k, r()); smear(q.b, r() * 1.5, 0, r); f.run(q.b, S[i % 4]!); for (let j = 0; j < f.n * 3; j += 7) add(f.p[j]!); add(f.n); for (let j = 0; j < f.bn; j++) { add(f.bx[j]!); add(f.bz[j]!); add(f.bt[j]!); } add(f.net); }
+  return `${(a >>> 0).toString(16)}-${(b >>> 0).toString(16)}`;
+}

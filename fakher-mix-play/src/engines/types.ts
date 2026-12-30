@@ -10,6 +10,8 @@ export interface Engine<S = any, A = any> {
   tagline: string;
   /** هل يمكن اللعب ضد الكمبيوتر؟ */
   bots: boolean;
+  /** لعبة حركة لحظية: مباراتها تعمل خارج نبض الصالة، والصالة تستلم النتيجة فقط. */
+  realtime?: boolean;
   variants: Variant[];
   setup(players: number, variant: string, rng: Rng): S;
   /** المقاعد التي يحق لها التصرف الآن. */

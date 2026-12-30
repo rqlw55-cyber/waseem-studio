@@ -2,8 +2,8 @@
    لا يُشحن هذا الملف مع التشغيل ولا يستورده أي ملف في src. */
 process.env.TRUST_PROXY = '1'; const PORT = Number(process.env.E2E_PORT ?? 3100);
 import { createServer } from 'node:http';
-const { serve } = await import('../../src/server/http'); const { Platform } = await import('../../src/server/platform'); const { MemoryStore } = await import('../../src/server/store');
-const app = new Platform(new MemoryStore(), { adminUser: 'manager', adminPassword: 'e2e-password-1', preview: true, demoTables: 12 }); await app.init(); serve(app, PORT);
+const { serve } = await import('../../src/server/http'); const { Platform } = await import('../../src/server/platform'); const { MemoryStore } = await import('../../src/server/store'); const { TennisHub } = await import('../../src/server/tennis');
+const hub = new TennisHub(), app = new Platform(new MemoryStore(), { live: hub, adminUser: 'manager', adminPassword: 'e2e-password-1', preview: true, demoTables: 12 }); await app.init(); serve(app, PORT, hub);
 createServer((q, r) => { const u = new URL(q.url!, 'http://x'), room = [...app.rooms.values()].find((x) => x.code === u.searchParams.get('code'));
   if (u.pathname === '/near') { // نهاية قريبة: آخر كرة على خط الجيب، والدور للمقعد الأول
     const s = room!.state; s.turn = 0;

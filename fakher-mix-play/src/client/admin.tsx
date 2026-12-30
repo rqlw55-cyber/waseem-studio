@@ -3,6 +3,7 @@ import { api, set } from './net';
 import { META } from './meta';
 import { applyBrand } from './app';
 import { png, pdf, qrCard } from './qr';
+import { Seg } from './ui'; import { SURFACES, type Surface } from '../shared/tennis/config';
 import './admin.css';
 
 const KEY = 'fmp.admin'; const store = { get: () => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } }, set: (v: string) => { try { sessionStorage.setItem(KEY, v); } catch { /* خاص */ } } };
@@ -73,7 +74,7 @@ function Stats({ s }: V) {
     <section><h2>أكثر الألعاب اليوم</h2>{!G.length ? <p className="acap">ما فيه مباريات اليوم بعد.</p> : <ul className="agames">{G.map(([g, n]) => <li key={g}><span>{META[g]!.name}</span><i style={{ width: `${(n / mx) * 60}%` }} /><b>{n}</b></li>)}</ul>}</section>
     <section><h2>ترتيب الأسبوع</h2>{s.branches.length > 1 && <div className="apick">{s.branches.map((b: any) => <button key={b.id} aria-pressed={b.id === br} onClick={() => setBr(b.id)}>{b.name}</button>)}</div>}{!bd?.week.players.length ? <p className="acap">لا نتائج بعد.</p> : <div className="atab"><table><thead><tr><th>#</th><th>اللاعب</th><th>فوز</th><th>نقاط رمزية</th></tr></thead><tbody>{bd.week.players.map((p: any, i: number) => <tr key={i}><td>{i + 1}</td><td>{p.nick}</td><td>{p.wins}</td><td>{p.pts}</td></tr>)}</tbody></table></div>}</section></>;
 }
-const GamesTab = ({ s, go }: V) => <><p className="acap">إخفاء لعبة يمنع إنشاء غرف جديدة لها، والمباريات الجارية تكمل.</p><ul className="aglist">{s.games.map((g: any) => <li key={g.id}><img src={`/art/${g.id}.webp`} alt="" /><b>{g.name}</b><Switch label={g.name} on={g.on} set={(on) => void go('game', { id: g.id, on }, on ? `ظهرت ${g.name}` : `اختفت ${g.name}`)} /></li>)}</ul></>;
+const GamesTab = ({ s, go }: V) => <><p className="acap">إخفاء لعبة يمنع إنشاء غرف جديدة لها، والمباريات الجارية تكمل.</p><ul className="aglist">{s.games.map((g: any) => <li key={g.id}><img src={`/art/${g.id}.webp`} alt="" /><b>{g.name}</b><Switch label={g.name} on={g.on} set={(on) => void go('game', { id: g.id, on }, on ? `ظهرت ${g.name}` : `اختفت ${g.name}`)} /></li>)}</ul><section><h2>أرضية التنس الافتراضية</h2><p className="acap">تنطبق على المباريات بين اللاعبين. ضد الكمبيوتر كل لاعب يختار أرضيته.</p><Seg label="أرضية التنس" v={s.settings.tennisSurface ?? 'night'} set={(x) => void go('settings', { tennisSurface: x }, `أرضية التنس: ${SURFACES[x as Surface].name}`)} items={(Object.keys(SURFACES) as Surface[]).map((k) => [k, SURFACES[k].name])} /></section></>;
 const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!; }, ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 function BrandTab({ s, go }: V) {
   const [b, setB] = useState(() => structuredClone(s.settings.brand)), C: [string, string][] = [['ground', 'الخلفية'], ['surface', 'الأسطح'], ['ink', 'النص'], ['accent', 'الأزرار'], ['support', 'المساند']], low = Math.min(ratio(b.colors.ink, b.colors.ground), ratio(b.colors.ink, b.colors.surface)) < 4.5;

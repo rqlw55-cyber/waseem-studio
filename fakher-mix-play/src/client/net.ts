@@ -57,6 +57,9 @@ export function sendAim(a: AimMsg) {
   const wait = 70 - (Date.now() - aimAt); if (wait <= 0) go(); else aimT = window.setTimeout(go, wait);
 }
 export const onAim = (f: (a: AimMsg) => void) => { aimSubs.add(f); return () => { aimSubs.delete(f); }; };
+/** تذكرة دخول مباراة التنس الحية من الصالة. */
+const tickets = new Set<(m: { id: string; ticket: string }) => void>();
+export const askTicket = (look: { kit: number; skin: number }) => new Promise<{ url: string } | null>((ok) => { const end = (v: { url: string } | null) => { tickets.delete(f); clearTimeout(t); ok(v); }, f = (m: { id: string; ticket: string }) => end({ url: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/tennis/${m.id}?ticket=${encodeURIComponent(m.ticket)}` }), t = window.setTimeout(() => end(null), 4000); if (ws?.readyState !== 1) { end(null); return; } tickets.add(f); ws.send(JSON.stringify({ t: 'ticket', ...look })); });
 export function signIn(token: string) { ls.set(KEY, token); set({ token, ended: '' }); ws?.close(); ws = null; connect(); }
 export function signOut(msg = '') { ls.set(KEY, ''); const w = ws; ws = null; w?.close(); set({ token: '', me: null, room: null, lobby: null, chat: [], invites: [], ended: msg, link: 'off' }); }
 /** بعد الرجوع من واتساب أو قفل الشاشة قد يبقى الاتصال مفتوحًا شكلًا وهو ميت: نتأكد منه ونفتح غيره. */
@@ -78,6 +81,7 @@ function on(m: any) {
     case 'token': ls.set(KEY, m.token); set({ token: m.token, me: st.me && { ...st.me, expiresAt: m.expiresAt } }); toast('تم تمديد جلستكم'); break;
     case 'invite': sfx.note(); set({ invites: [...st.invites.filter((i) => i.exp > Date.now()), m.invite] }); break;
     case 'aim': { const r = st.room; if (r && r.game === m.game && r.turn === m.turn && m.seat !== r.seat) aimSubs.forEach((f) => f(m.a)); break; }
+    case 'ticket': tickets.forEach((f) => f(m)); break;
     case 'emote': set({ emotes: { ...st.emotes, [m.seat]: { e: m.e, id: Date.now() + Math.random() } } }); break;
     case 'note': sfx.note(); toast(m.msg); break;
     case 'err': toast(m.msg, true); if (m.of === 'act' && st.room) set({ room: { ...st.room } }); break;

@@ -4,6 +4,8 @@ import { checkPassword, hashPassword, newSecret, randomId, randomRng, shortHash,
 import { cleanText, hasAbuse, maskPrivate } from './filter';
 import type { Admin, Ban, Branch, ChatMsg, Match, Player, Report, Room, Seat, Settings, Table, Tournament, TPlayer, Visit } from './model';
 import type { Kind, Store } from './store';
+import type { Spec, Ticket } from './tennis'; import { TICKET_MS } from './tennis';
+import type { Over, Stats } from '../shared/tennis/match'; import type { Score } from '../shared/tennis/rules'; import { isSurface } from '../engines/tennis';
 
 export interface Conn { send(text: string): void; close(): void; ip: string; pid?: string; bucket?: number; at?: number }
 export interface Req { method: string; path: string; body: any; auth: string; ip: string }
@@ -20,7 +22,7 @@ export const DEFAULT_BRAND: Settings['brand'] = {
 const OLD_GROUNDS = ['#2b190e'], OLD_V2 = JSON.stringify({ ground: '#000000', surface: '#1c1e21', ink: '#ffffff', accent: '#d1fe17', support: '#ff005b' });
 /** بداية اليوم بتوقيت الرياض. */
 const riyadhDay = (t: number) => Math.floor((t + 3 * HOUR) / DAY) * DAY - 3 * HOUR;
-export interface Options { adminUser?: string; adminHash?: string; adminPassword?: string; preview?: boolean; demoTables?: number; demoToken?: (branchId: string, n: number) => string; onAdminCreated?: (u: string, p: string) => void }
+export interface Options { adminUser?: string; adminHash?: string; adminPassword?: string; preview?: boolean; demoTables?: number; demoToken?: (branchId: string, n: number) => string; onAdminCreated?: (u: string, p: string) => void; /** مضيف مباريات التنس الحية */ live?: { open(s: Spec): void | Promise<void>; close(id: string): void } }
 
 export class Platform {
   settings!: Settings;
@@ -56,7 +58,7 @@ export class Platform {
       if (!this.opt.adminHash && !this.opt.adminPassword) this.opt.onAdminCreated?.(username, pw);
     }
     // استعادة المباريات بعد إعادة التشغيل: اللاعب يعود لمقعده فور اتصاله
-    for (const r of this.rooms.values()) { r.seats.forEach((s) => s?.pid && this.roomOf.set(s.pid, r.id)); if (r.status === 'playing') { r.deadline = Date.now() + 30_000; r.botAt = Date.now() + 1500; } r.emptyAt = Date.now(); }
+    for (const r of this.rooms.values()) { r.seats.forEach((s) => s?.pid && this.roomOf.set(s.pid, r.id)); if (r.status === 'playing' && !engineOf(r.gameId)?.realtime) { r.deadline = Date.now() + 30_000; r.botAt = Date.now() + 1500; } r.emptyAt = Date.now(); }
     this.ensureDemo(); await this.flush();
   }
   private write(k: Kind, id: string, d: any | null) { const v = d && structuredClone(d); this.pending = this.pending.then(() => (v ? this.store.put(k, id, v) : this.store.del(k, id))).catch((e) => console.error('store', k, id, e)); }
@@ -213,7 +215,8 @@ export class Platform {
       case 'swap': { need(mine && mine.hostId === p.id && mine.status !== 'playing' && !mine.tour, 'المضيف فقط'); const n = mine.seats.length; need(isInt(m.a, 0, n - 1) && isInt(m.b, 0, n - 1), 'مقعد غير صحيح'); [mine.seats[m.a], mine.seats[m.b]] = [mine.seats[m.b]!, mine.seats[m.a]!]; this.push(mine); return; }
       case 'start': need(mine && mine.hostId === p.id && !mine.tour, 'المضيف يبدأ المباراة'); need(mine.status === 'lobby', 'المباراة بدأت'); need(!mine.seats.includes(null), 'انتظر اكتمال اللاعبين أو أضف الكمبيوتر'); this.start(mine); return;
       case 'again': { need(mine && mine.status === 'ended' && !mine.tour, 'المباراة ما انتهت'); if (!mine.again.includes(p.id)) mine.again.push(p.id); const hs = mine.seats.filter((s) => s?.pid && this.conns.has(s.pid)); if (hs.every((s) => mine.again.includes(s!.pid!))) { if (mine.seats.includes(null)) { mine.status = 'lobby'; mine.state = null; mine.result = null; mine.again = []; this.push(mine); } else this.start(mine); } else this.push(mine); this.lobbyDirty.add(p.branchId); return; }
-      case 'act': { need(mine?.status === 'playing', 'المباراة غير شغالة'); need(m.game === undefined || m.game === mine.startedAt, 'مباراة قديمة'); const seat = mine.seats.findIndex((s) => s?.pid === p.id); if (this.stale(mine, p.id, m)) return this.pushTo(mine, p.id); this.act(mine, seat, m.a); return; }
+      case 'act': { need(mine?.status === 'playing', 'المباراة غير شغالة'); need(m.game === undefined || m.game === mine.startedAt, 'مباراة قديمة'); const seat = mine.seats.findIndex((s) => s?.pid === p.id); if (this.stale(mine, p.id, m)) return this.pushTo(mine, p.id); if (this.eng(mine).realtime && mine.state.bot >= 0) need(Date.now() - mine.startedAt > Number(m.a?.played) * 2500, 'نتيجة غير صحيحة'); this.act(mine, seat, m.a); return; }
+      case 'ticket': { need(mine?.status === 'playing' && this.eng(mine).realtime && mine.state.bot < 0, 'ما فيه مباراة جارية'); need(this.limit(`tk:${p.id}`, 60, MIN), 'محاولات كثيرة', 429); void this.ticket(p, mine, m).catch((e) => console.error('ticket', e)); return; }
       case 'aim': { // عرض تصويب صاحب الدور عند خصمه. لا يدخل في الحكم ولا يُحفظ، وغير الصحيح يُهمل بصمت
         const seat = mine ? mine.seats.findIndex((s) => s?.pid === p.id) : -1, a = m.a, num = (v: unknown, lo: number, hi: number) => typeof v === 'number' && v >= lo && v <= hi;
         if (!mine || mine.status !== 'playing' || (mine.gameId !== 'carrom' && mine.gameId !== 'pool') || m.game !== mine.startedAt || m.turn !== (mine.turn ?? 0) || !this.eng(mine).actors(mine.state).includes(seat) || !this.limit(`aim:${p.id}`, 40, 2000)) return;
@@ -290,7 +293,15 @@ export class Platform {
     const h = r.seats.find((x) => x?.pid && this.roomOf.get(x.pid) === r.id); if (!h) { this.close(r); return; } if (r.hostId === pid) r.hostId = h.pid!; this.push(r);
   }
   private close(r: Room) { for (const s of r.seats) if (s?.pid && this.roomOf.get(s.pid) === r.id) { this.roomOf.delete(s.pid); this.to(s.pid, { t: 'room', room: null }); } this.rooms.delete(r.id); this.dirtyRooms.add(r.id); this.lobbyDirty.add(r.branchId); }
-  private start(r: Room) { const e = this.eng(r); r.state = e.setup(r.seats.length, r.variant, randomRng); r.status = 'playing'; r.result = null; r.points = []; r.again = []; r.startedAt = Date.now(); r.seq = 0; r.turn = 1; r.phaseKey = ''; this.schedule(r); this.push(r); this.lobbyDirty.add(r.branchId); }
+  private start(r: Room) { const e = this.eng(r); r.state = e.setup(r.seats.length, r.variant, randomRng); r.status = 'playing'; r.result = null; r.points = []; r.again = []; r.startedAt = Date.now(); r.seq = 0; r.turn = 1; r.phaseKey = ''; if (e.realtime) this.goLive(r); this.schedule(r); this.push(r); this.lobbyDirty.add(r.branchId); }
+  // ───────── المباريات اللحظية (التنس) ─────────
+  private goLive(r: Room) { const s = r.state, bot = r.seats.findIndex((x) => x?.bot); s.surface = this.settings.tennisSurface ?? 'night'; s.bot = bot; s.key = newSecret(); if (bot < 0) this.openLive(r); }
+  private openLive(r: Room) { const s = r.state, seat = (i: number) => { const x = r.seats[i]!; return { nick: x.nick, avatar: x.avatar, table: this.tables.get(x.tableId)?.name ?? '', bot: -1, kit: i ? 1 : 0, skin: (x.avatar % 3) + (i ? 1 : 0) }; }; return this.opt.live?.open({ room: r.id, startedAt: r.startedAt, key: s.key, pids: [r.seats[0]!.pid!, r.seats[1]!.pid!], init: { id: s.id, seed: s.seed, mode: s.mode, surface: s.surface, seats: [seat(0), seat(1)], score: s.score, stats: s.stats } }); }
+  /** تذكرة 60 ثانية تربط اللاعب بمقعده في مباراته الحالية. */
+  private async ticket(p: Player, r: Room, m: any) { const seat = r.seats.findIndex((x) => x?.pid === p.id), s = r.state; await this.openLive(r); const t = await sign({ mid: s.id, seat, pid: p.id, at: r.startedAt, exp: Date.now() + TICKET_MS, kit: isInt(m.kit, 0, 3) ? m.kit : seat, skin: isInt(m.skin, 0, 4) ? m.skin : 1 } satisfies Ticket, s.key); this.to(p.id, { t: 'ticket', id: s.id, ticket: t }); }
+  liveScore(room: string, id: string, score: Score, stats: [Stats, Stats]) { const r = this.rooms.get(room); if (r?.status !== 'playing' || r.state?.id !== id) return; r.state.score = score; r.state.stats = structuredClone(stats); this.dirtyRooms.add(r.id); }
+  /** النتيجة تصل من مضيف المباراة فقط، ثم تمر بنفس منطق النقاط والترتيب والبطولات. */
+  liveOver(room: string, id: string, o: Over) { const r = this.rooms.get(room); if (r?.status !== 'playing' || r.state?.id !== id || r.state.over) return false; r.state.over = o; r.state.score = o.score; r.seq++; const res = this.eng(r).result(r.state)!; if (o.why === 'left' && o.winner >= 0) res.reason = `${r.seats[1 - o.winner]?.nick ?? 'الخصم'} انسحب`; this.finish(r, res); return true; }
   private lastN = new Map<string, number>();
   /** حركة مكررة أو مبنية على حالة قديمة (ضغطة مزدوجة، شبكة متأخرة): نتجاهلها ونعيد الحالة المعتمدة. */
   private stale(r: Room, pid: string, m: any): boolean {
@@ -310,6 +321,7 @@ export class Platform {
     this.schedule(r); if (delta) this.cast(r, { t: 'delta', seq: r.seq, ...delta }); else this.push(r);
   }
   private schedule(r: Room) {
+    if (this.eng(r).realtime) { r.deadline = r.botAt = 0; return; }
     const e = this.eng(r), s = r.state, now = Date.now(), pause = e.pause?.(s) ?? 0, k = e.timeout ? `${s.phase}|${s.at}|${s.day}` : String(r.seq);
     if (k !== r.phaseKey || !r.deadline) { r.phaseKey = k; r.deadline = now + pause + e.turnMs(s); }
     r.botAt = now + pause + 700 + randomRng() * 700;
@@ -318,10 +330,11 @@ export class Platform {
   private finish(r: Room, res: NonNullable<Room['result']>) {
     r.status = 'ended'; r.result = res; r.deadline = 0; const now = Date.now(), vsBot = r.seats.some((s) => s?.bot), day = riyadhDay(now);
     r.points = r.seats.map((s, i) => {
-      if (!s?.pid) return 0; const won = res.winners.includes(i); if (!vsBot) return res.draw ? 5 : won ? 10 : 2; if (!won) return 0;
+      if (!s?.pid) return 0; const won = res.winners.includes(i); if (!vsBot) return res.draw ? (this.eng(r).realtime ? 0 : 5) : won ? 10 : 2; if (this.eng(r).realtime) return 0; /* نتيجة الكمبيوتر تأتي من الجوال، فلا نقاط عليها */ if (!won) return 0;
       const got = this.matches.filter((m) => m.vsBot && m.at >= day).reduce((t, m) => t + (m.players.find((x) => x.uid === s.uid)?.points ?? 0), 0); return got >= 20 ? 0 : 2; // سقف يومي يمنع تجميع النقاط ضد الكمبيوتر
     });
     const m: Match = { id: randomId(12), gameId: r.gameId, branchId: r.branchId, at: now, ms: now - r.startedAt, vsBot, players: r.seats.flatMap((s, i) => (s?.pid ? [{ uid: s.uid, nick: s.nick, avatar: s.avatar, tableId: s.tableId, branchId: this.tables.get(s.tableId)?.branchId ?? r.branchId, points: r.points[i]!, won: res.winners.includes(i) }] : [])) };
+    if (this.eng(r).realtime && r.state?.id) this.opt.live?.close(r.state.id);
     this.matches.push(m); this.write('matches', m.id, m); this.boardCache.clear(); this.lobbyDirty.add(r.branchId); if (r.tour) this.tourDone(r); this.push(r);
   }
   roomView(r: Room, pid: string) {
@@ -367,7 +380,7 @@ export class Platform {
   // ───────── النبض ─────────
   tick(now = Date.now()) {
     for (const r of [...this.rooms.values()]) {
-      if (r.status === 'playing') {
+      if (r.status === 'playing' && !this.eng(r).realtime) {
         const e = this.eng(r);
         try {
           if (now >= r.botAt) { const b = e.actors(r.state).filter((i) => r.seats[i]?.bot); if (b.length && e.bots) { const i = b[Math.floor(randomRng() * b.length)]!; this.act(r, i, e.bot(r.state, i, randomRng)); continue; } }
@@ -441,7 +454,7 @@ export class Platform {
       for (const k of ['logo', 'mark'] as const) if (b[k] !== undefined) { const v = b[k]; need(v === '' || v === DEFAULT_BRAND[k] || (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 400_000), 'الشعار PNG أو JPG أو WebP بحجم أقل من 300KB'); s.brand[k] = v; }
       if (b.displayFont !== undefined) { need(['Thmanyah Sans Black', 'Thmanyah Serif Black', 'Tajawal', 'Lalezar', 'Readex Pro Variable'].includes(b.displayFont) || /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/.test(b.displayFont) && b.displayFont.length < 700_000, 'ملف الخط غير صحيح'); s.brand.displayFont = b.displayFont; }
     }
-    if (m.sessionMinutes !== undefined) { need(isInt(m.sessionMinutes, 15, 720), 'المدة بين 15 و720 دقيقة'); s.sessionMinutes = m.sessionMinutes; } if (typeof m.branchChat === 'boolean') s.branchChat = m.branchChat;
+    if (m.sessionMinutes !== undefined) { need(isInt(m.sessionMinutes, 15, 720), 'المدة بين 15 و720 دقيقة'); s.sessionMinutes = m.sessionMinutes; } if (typeof m.branchChat === 'boolean') s.branchChat = m.branchChat; if (m.tennisSurface !== undefined) { need(isSurface(m.tennisSurface), 'أرضية غير معروفة'); s.tennisSurface = m.tennisSurface; }
     if (Array.isArray(m.badWords)) s.badWords = m.badWords.map((x: unknown) => cleanText(x, 30)).filter(Boolean).slice(0, 200);
     if (Array.isArray(m.ads)) s.ads = m.ads.slice(0, 20).map((x: any) => ({ id: randomId(6), branchId: this.branches.has(x?.branchId) ? x.branchId : '', text: cleanText(x?.text, 90), on: x?.on !== false })).filter((x: any) => x.branchId && x.text);
     if (typeof m.preview === 'boolean' && m.preview !== s.preview) { s.preview = m.preview; if (!m.preview) for (const v of [...this.visits.values()]) if (v.demo && !v.closedAt) this.closeVisit(v, 'انتهى وضع المعاينة.'); else {} this.ensureDemo(); }

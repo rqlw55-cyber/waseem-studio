@@ -38,12 +38,12 @@ export function SeatChip({ r, i, onClick, extra }: { r: RoomV; i: number; onClic
 function Table({ r, onSeat }: { r: RoomV; onSeat: (i: number) => void }) {
   const G = GAMES[r.gameId]!, my = r.status === 'playing' && r.actors.includes(r.seat), [em, setEm] = useState(false), [done, setDone] = useState(false), n = r.seats.length;
   useEffect(() => { if (my) buzz(); }, [my]);
-  useEffect(() => { if (r.status !== 'ended') { setDone(false); return; } const s = r.state?.shot, t = setTimeout(() => { setDone(true); if (r.result?.winners.includes(r.seat)) { sfx.win(); buzz(60); } else sfx.lose(); }, (s?.ms ?? 700) + 500); return () => clearTimeout(t); }, [r.status]);
-  const turn = r.status === 'ended' ? '' : my ? 'دورك' : r.actors.length === 1 ? `دور ${r.seats[r.actors[0]!]?.nick}` : '', others = Array.from({ length: n - 1 }, (_, k) => (Math.max(0, r.seat) + k + 1) % n);
+  useEffect(() => { if (r.status !== 'ended') { setDone(false); return; } const s = r.state?.shot, t = setTimeout(() => { setDone(true); if (r.gameId === 'tennis') return; if (r.result?.winners.includes(r.seat)) { sfx.win(); buzz(60); } else sfx.lose(); }, (s?.ms ?? 700) + 500); return () => clearTimeout(t); }, [r.status]);
+  const turn = r.status === 'ended' || r.gameId === 'tennis' ? '' : my ? 'دورك' : r.actors.length === 1 ? `دور ${r.seats[r.actors[0]!]?.nick}` : '', others = Array.from({ length: n - 1 }, (_, k) => (Math.max(0, r.seat) + k + 1) % n);
   return <main className="table">{!OWN_SEATS.has(r.gameId) && <div className={`opps n${n - 1}`}>{others.map((i) => <SeatChip key={i} r={r} i={i} onClick={() => onSeat(i)} extra={G.info?.(r, i)} />)}</div>}
     <div className="stage"><G.View r={r} st={r.state} seat={r.seat} my={my} act={act} onSeat={onSeat} /></div>
     <footer className="mybar"><SeatChip r={r} i={r.seat} extra={OWN_SEATS.has(r.gameId) ? undefined : G.info?.(r, r.seat)} /><b className={`turn ${my ? 'me' : ''}`} aria-live="polite">{turn}</b>{r.deadline > 0 && <Clock until={r.deadline} total={G.total ?? 25_000} />}<button className="ib" aria-label="تفاعل سريع" onClick={() => setEm(!em)}><Icon n="more" /></button>{em && <div className="emotes">{EMOTES.map((e, i) => <button key={i} onClick={() => { send({ t: 'emote', e: i }); setEm(false); }}>{e}</button>)}</div>}</footer>
-    {done && r.result && <EndView r={r} />}</main>;
+    {done && r.result && r.gameId !== 'tennis' && <EndView r={r} />}</main>;
 }
 function EndView({ r }: { r: RoomV }) {
   const res = r.result!, win = res.winners.includes(r.seat), W = res.winners.map((i) => r.seats[i]).filter(Boolean), [hide, setHide] = useState(false), humans = r.seats.filter((s) => s?.id && s.on).length;
