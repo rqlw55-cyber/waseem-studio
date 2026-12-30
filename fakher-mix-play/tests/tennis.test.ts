@@ -37,3 +37,13 @@ describe('مباريات كاملة بين كمبيوترين', () => {
 
 import { shotsHash } from './e2e/tennis-hash';
 it('الحساب ثابت بالبت: بصمة 10,000 ضربة لا تتغير بلا قصد', () => { expect(shotsHash()).toBe('44a47b25-e42eac6c'); }, 30_000);
+
+describe('سهولة اللعب: لاعب توقيته مثل الناس', () => {
+  it('الكرة لا تطوف من جنب اللاعب، والسهل للمبتدئ، والمحترف تحدٍ', async () => {
+    const { many, NEWBIE, USED } = await import('./human'), a: any = many(0, NEWBIE), b: any = many(1, NEWBIE), c: any = many(2, NEWBIE), d: any = many(2, USED), idle: any = many(0, { late: 0, jit: 0, skip: 1, edge: 0 }, 30), early: any = many(0, { late: -0.6, jit: 0.1, skip: 0, edge: 0.8 }, 30);
+    for (const x of [a, b, c, d, idle, early]) expect(x['كرات طافت %']).toBeLessThanOrEqual(5); expect(a['فوز']).toBeGreaterThanOrEqual(85); expect(b['فوز']).toBeGreaterThanOrEqual(40); expect(c['فوز']).toBeLessThanOrEqual(70); expect(early['فوز']).toBeGreaterThanOrEqual(85); for (const x of [a, b, d]) expect(x['أخطاء ضربي %']).toBeLessThanOrEqual(14);
+  }, 60_000);
+  it('شخص ضد شخص: التبادل له نهاية، والأمهر يفوز، والنقاط تُكسب بضربات', async () => {
+    const { duels, NEWBIE, USED } = await import('./human'), a = duels(NEWBIE, NEWBIE, 10), b = duels(USED, NEWBIE, 14); for (const x of [a, b]) { expect(x['طول']).toBeLessThan(18); expect(x['أطول']).toBeLessThan(60); expect(x['ثواني']).toBeLessThan(420); } expect(b['فوز الأول']).toBeGreaterThanOrEqual(65); expect(b.ends['winner'] ?? 0).toBeGreaterThan(10);
+  }, 60_000);
+});

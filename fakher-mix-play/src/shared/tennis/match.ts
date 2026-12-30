@@ -9,7 +9,7 @@ export interface SeatInfo { nick: string; avatar: number; table: string; bot: nu
 export interface Stats { aces: number; winners: number; errors: number; doubles: number; fast: number; first: [number, number]; points: number }
 export interface Init { id: string; seed: number; mode: Mode; surface: Surface; seats: [SeatInfo, SeatInfo]; score?: Score; stats?: [Stats, Stats] }
 export interface HitMsg { at: number; x: number; z: number; ax: number; d: number; p: number; k: Shot; run: number }
-export interface HitEv { t: 'hit'; seq: number; at: number; seat: number; b: Ball; k: Shot; g: Grade; kmh: number; serve: boolean; x: number; z: number; hand: number }
+export interface HitEv { t: 'hit'; seq: number; at: number; seat: number; b: Ball; k: Shot; g: Grade; kmh: number; serve: boolean; x: number; z: number; hand: number; /** رقم الضربة في التبادل */ n: number }
 export type Why = 'ace' | 'winner' | 'out' | 'net' | 'double' | 'left';
 export interface CallEv { t: 'call'; why: Why | 'fault' | 'let'; winner: number; at: number; score: Score; stats: [Stats, Stats]; /** أول ارتداد، وبُعده عن أقرب خط */ x: number; z: number; near: number; in: boolean; game: boolean; set: boolean; swap: boolean; n: number; rally: number; next: number }
 export interface Snap { t: 'snap'; now: number; init: Init; score: Score; stats: [Stats, Stats]; phase: Phase; n: number; toss: number; serveBy: number; hit: HitEv | null; pos: [Mover, Mover]; pause: { seat: number; until: number }[]; on: [boolean, boolean]; over: Over | null }
@@ -27,7 +27,7 @@ export function judge(f: Flight, side: number, serve: boolean, court: number): V
   const good = f.bn > 0 && s > 0 && s <= COURT.half + r && ax <= COURT.single + r, near = Math.min(Math.abs(s - COURT.half), Math.abs(ax - COURT.single)); if (!good) return { t: T, why: s > 0 ? 'out' : 'net', lose: 1, x, z, near: s > 0 ? near : 9, in: false };
   return { t: f.bn > 1 ? f.bt[1]! / HZ : end, why: 'winner', lose: 0, x, z, near, in: true };
 }
-export const LEVELS = [{ name: 'سهل', run: 4.7, react: [0.3, 0.35], time: 0.13, u: 1.05, p: [-0.1, 0.4], sv: [-0.9, -0.3], edge: 0.45, miss: 0.08, wild: 0.03 }, { name: 'متوسط', run: 5.7, react: [0.24, 0.31], time: 0.075, u: 0.75, p: [0.25, 0.75], sv: [-0.1, 0.5], edge: 0.8, miss: 0.03, wild: 0.075 }, { name: 'محترف', run: 6.4, react: [0.18, 0.25], time: 0.04, u: 0.5, p: [0.55, 1], sv: [0.35, 1], edge: 0.96, miss: 0.008, wild: 0.075 }] as const;
+export const LEVELS = [{ name: 'سهل', run: 4.7, react: [0.3, 0.35], time: 0.13, u: 1.05, p: [-0.1, 0.4], sv: [-0.9, -0.3], edge: 0.45, miss: 0.12, press: 0.15, punish: 0, wild: 0.04 }, { name: 'متوسط', run: 5.7, react: [0.24, 0.31], time: 0.075, u: 0.75, p: [0.2, 0.6], sv: [-0.1, 0.5], edge: 0.8, miss: 0.08, press: 0.15, punish: 0.2, wild: 0.004 }, { name: 'محترف', run: 6.4, react: [0.18, 0.25], time: 0.04, u: 0.35, p: [0.45, 0.8], sv: [0.35, 1], edge: 0.96, miss: 0.05, press: 0.12, punish: 0.25, wild: 0 }] as const;
 /** تقييم التوقيت بالثواني الحقيقية: سالب = بدري. */
 export const gradeOf = (dt: number): Grade => { const a = dt < 0 ? -dt : dt; return a <= PLAY.perfect ? 'perfect' : a <= PLAY.good ? 'good' : dt < 0 ? 'early' : 'late'; };
 export const serveSpot = (s: Score) => { const seat = serverOf(s), side = sideOf(s, seat); return { x: side * (courtOf(s) ? -0.75 : 0.75), z: side * (COURT.half + 0.25) }; };
@@ -38,12 +38,14 @@ const isN = (v: unknown, lo: number, hi: number): v is number => typeof v === 'n
 export function validHit(m: any, bot = false): m is HitMsg { return !!m && isN(m.at, 0, 1e15) && isN(m.x, -20, 20) && isN(m.z, -25, 25) && isN(m.ax, -1, 1) && isN(m.d, 0, 1) && isN(m.p, bot ? -1.2 : 0, 1) && isN(m.run, 0, 1) && typeof m.k === 'string' && Object.hasOwn(SHOTS, m.k); }
 
 /** يحوّل نية اللاعب إلى كرة. نفس الدالة للتوقع في الجوال وللحكم على الخادم. */
-export function strike(m: HitMsg, f: Flight, tau: number, side: number, minB: number, seed: number, seq: number, extra = 0): { b: Ball; k: Shot; g: Grade; kmh: number; hand: 1 | -1 } | null {
+/** كم سخنت الكرة في هذا التبادل. */
+export const heat = (n: number) => (n < PLAY.hotFrom ? 0 : n - PLAY.hotFrom > PLAY.hotMax ? PLAY.hotMax : n - PLAY.hotFrom);
+export function strike(m: HitMsg, f: Flight, tau: number, side: number, minB: number, seed: number, seq: number, extra = 0, n = 0): { b: Ball; k: Shot; g: Grade; kmh: number; hand: 1 | -1 } | null {
   const w = windowOf(f, m.x, m.z, side, minB); if (!w || tau < w.first - 0.012 || tau > w.last + 0.012) return null; const c = f.at(tau, { x: 0, y: 0, z: 0 }), dt = (tau - w.ideal) / PLAY.tempo, g = gradeOf(dt), pre = tau < f.bounceT(0), a = dt < 0 ? -dt : dt, hand: 1 | -1 = (c.x - m.x) * side >= 0 ? 1 : -1;
   let k = m.k; if (!ACTIONS.includes(k)) k = 'flat'; if (c.y > 1.95) k = 'smash'; else if (pre && k !== 'lob' && k !== 'drop') k = 'volley';
   const dx = c.x - m.x, dz = c.z - m.z, far = Math.sqrt(dx * dx + dz * dz), i = Math.min(f.n - 2, Math.floor(tau * HZ)), vx = (f.p[i * 3 + 3]! - f.p[i * 3]!) * HZ, vz = (f.p[i * 3 + 5]! - f.p[i * 3 + 2]!) * HZ, inc = Math.sqrt(vx * vx + vz * vz), low = c.y < 0.5 ? 0.5 - c.y : c.y > 1.5 && k !== 'smash' ? c.y - 1.5 : 0;
-  let u = g === 'perfect' ? 0.06 : g === 'good' ? 0.4 : 1 + (a > PLAY.good ? a - PLAY.good : 0) * 5; if (u > 2.3) u = 2.3; if (g !== 'perfect') u += m.run * 0.3 + low * 0.5 + (inc > 16 ? (inc - 16) * 0.02 : 0) + (far > 1.25 ? 0.35 : 0); u += extra + (m.p > 0.85 && g !== 'perfect' ? 0.2 : 0);
-  const o = -side, tx = m.ax * side * 3.75, tz = o * (k === 'drop' ? 1.9 + m.d * 1.6 : k === 'lob' ? 8.8 + m.d * 2 : k === 'smash' ? 6 + m.d * 3.6 : 5.6 + m.d * 5.35), s = solve(c, tx, tz, k, m.p); smear(s.b, u, g === 'early' ? -hand : g === 'late' ? hand : 0, rand(seed, seq));
+  const wide = m.ax < 0 ? -m.ax : m.ax; let u = g === 'perfect' ? 0.06 : g === 'good' ? PLAY.goodU : 1 + (a > PLAY.good ? a - PLAY.good : 0) * 5; if (u > 2.3) u = 2.3; /* الضرب وأنت ممدود من الجري أصعب، والمغامرة على الخط بلا توقيت أصعب */ u += m.run * (g === 'perfect' ? PLAY.runP : PLAY.runU) + (g === 'perfect' ? 0 : wide * m.p * PLAY.risk); if (g !== 'perfect') u += low * 0.5 + (inc > 16 ? (inc - 16) * 0.02 : 0) + (far > 1.25 ? 0.35 : 0); const hot = heat(n); u += hot * PLAY.hotU * (g === 'perfect' ? PLAY.hotG : 1); u += extra + (m.p > 0.85 && g !== 'perfect' ? 0.2 : 0);
+  const o = -side, tx = m.ax * side * 3.75, tz = o * (k === 'drop' ? 1.9 + m.d * 1.6 : k === 'lob' ? 8.8 + m.d * 2 : k === 'smash' ? 6 + m.d * 3.6 : 5.6 + m.d * 5.35), s = solve(c, tx, tz, k, Math.min(1.25, (g === 'perfect' && m.p > 0 ? Math.min(1, m.p + PLAY.bonus) : m.p) + (k === 'lob' || k === 'drop' ? 0 : hot * PLAY.hotP))); smear(s.b, u, g === 'early' ? -hand : g === 'late' ? hand : 0, rand(seed, seq));
   return { b: s.b, k, g, kmh: Math.sqrt(s.b.vx ** 2 + s.b.vy ** 2 + s.b.vz ** 2) * 3.6, hand };
 }
 /** الإرسال: التوقيت حول قمة الرمية. */
@@ -78,14 +80,14 @@ export class TennisMatch {
   startToss(i: number, at: number, now: number) { if (this.phase !== 'serve' || i !== serverOf(this.score) || (this.toss && now < this.toss + PLAY.toss + 0.9)) return false; this.toss = Math.min(Math.max(at, now - 0.4), now + 0.05); this.all({ t: 'toss', at: this.toss, seat: i }); return true; }
   /** يرجع سببًا نصيًا عند الرفض، أو null عند القبول. */
   tryHit(i: number, m: HitMsg, now: number, extra = 0): string | null {
-    if (!validHit(m, !!this.bots[i])) return 'bad'; if (m.at > now + 0.75 || m.at < now - PLAY.grace - 0.05) return 'time'; const s = this.side(i); let r: ReturnType<typeof strike>, serve = false;
+    if (!validHit(m, !!this.bots[i])) return 'bad'; if (m.at > now + 0.75 || m.at < now - PLAY.late) return 'time'; const s = this.side(i); let r: ReturnType<typeof strike>, serve = false;
     if (this.phase === 'serve') { if (i !== serverOf(this.score) || !this.toss) return 'turn'; const at = this.pos[i]!; r = strikeServe({ ...m, x: at.x, z: at.z }, m.at - this.toss, s, this.court, this.init.seed, this.seq + 1, this.n === 2, extra); serve = true; m = { ...m, x: at.x, z: at.z }; if (!r) return 'miss'; if (this.n === 1) this.stats[i]!.first[1]++; }
     else {
       if (this.phase !== 'rally' || !this.hit || this.hit.seat === i) return 'turn'; const l = this.pos[i]!, dx = m.x - l.x, dz = m.z - l.z, dt = m.at - l.at; if (Math.sqrt(dx * dx + dz * dz) > PLAY.run * 1.15 * (dt > 0 ? dt : 0) + 0.45 || m.z * s < 0.3) return 'far';
-      const tau = toSim(m.at - this.hit.at); if (tau < 0.08) return 'soon'; r = strike(m, this.f, tau, s, this.hit.serve ? 1 : 0, this.init.seed, this.seq + 1, extra); if (!r) return 'miss';
+      const tau = toSim(m.at - this.hit.at); if (tau < 0.08) return 'soon'; r = strike(m, this.f, tau, s, this.hit.serve ? 1 : 0, this.init.seed, this.seq + 1, extra, this.rally); if (!r) return 'miss';
     }
     const from = serve ? { x: r.b.x, y: r.b.y, z: r.b.z } : this.f.at(toSim(m.at - this.hit!.at), { x: 0, y: 0, z: 0 }); r.b.x = from.x; r.b.y = from.y; r.b.z = from.z;
-    this.hit = { t: 'hit', seq: ++this.seq, at: m.at, seat: i, b: r.b, k: r.k, g: r.g, kmh: Math.round(r.kmh), serve, x: m.x, z: m.z, hand: r.hand }; this.phase = 'rally'; this.toss = 0; this.rally++; if (serve && r.kmh > this.stats[i]!.fast) this.stats[i]!.fast = Math.round(r.kmh);
+    this.hit = { t: 'hit', seq: ++this.seq, at: m.at, seat: i, b: r.b, k: r.k, g: r.g, kmh: Math.round(r.kmh), serve, x: m.x, z: m.z, hand: r.hand, n: this.rally + 1 }; this.phase = 'rally'; this.toss = 0; this.rally++; if (serve && r.kmh > this.stats[i]!.fast) this.stats[i]!.fast = Math.round(r.kmh);
     this.pos[i] = { ...this.pos[i]!, x: m.x, z: m.z, at: Math.max(this.pos[i]!.at, m.at) }; this.f.run(r.b, this.init.surface); this.v = judge(this.f, s, serve, this.court); this.all(this.hit); for (const b of this.bots) b?.seen(this.hit, now); return null;
   }
   private rule(now: number) {
@@ -111,10 +113,10 @@ export class TennisMatch {
 
 /** الكمبيوتر: يرى الضربة بعد زمن رد بشري، ويضرب بنفس الحلّال ونفس الأخطاء. */
 class Bot {
-  private r: () => number; private wake = 0; private go: Plan | null = null; private at = 0; private last = 0; private dead = false; private tossAt = 0; private L: (typeof LEVELS)[number]; private tick0 = 0;
+  private r: () => number; private wake = 0; private go: Plan | null = null; private at = 0; private last = 0; private dead = false; private tossAt = 0; private L: (typeof LEVELS)[number]; private tick0 = 0; private soft = false;
   constructor(private m: TennisMatch, private i: number, lv: number) { this.L = LEVELS[lv] ?? LEVELS[1]; this.r = rand(m.init.seed ^ 0x51ab, i); }
   private mix(a: readonly [number, number] | readonly number[]) { return a[0]! + (a[1]! - a[0]!) * this.r(); }
-  seen(h: HitEv, now: number) { this.go = null; this.wake = Math.max(now, h.at) + this.mix(this.L.react); this.dead = this.r() < this.L.miss; this.at = 0; }
+  seen(h: HitEv, now: number) { this.go = null; this.wake = Math.max(now, h.at) + this.mix(this.L.react); /* كرة قوية أو بعيدة عن الكمبيوتر تربكه أكثر */ const q = h.seat === this.i || h.serve ? 0 : (h.g === 'perfect' ? 0.4 : 0) + Math.max(0, Math.min(1, (h.kmh - 85) / 50)) * 0.6; this.dead = this.r() < this.L.miss * (h.kmh < 95 && !h.serve ? 0.5 : 1) + this.L.press * q; this.soft = h.kmh < 95 && !h.serve; this.at = 0; }
   tick(now: number) {
     const m = this.m, i = this.i, p = m.pos[i]!, dt = Math.min(0.1, now - (this.last || now)); this.last = now; const s = m.side(i), h = m.hit;
     if (m.phase === 'serve') { if (serverOf(m.score) !== i) { this.go = null; return; } if (!m.toss) { if (!this.tossAt) this.tossAt = now + 1 + this.r() * 0.9; else if (now >= this.tossAt) { this.tossAt = 0; m.startToss(i, now, now); this.tick0 = now + PLAY.toss + (this.r() + this.r() - 1) * this.L.time * 0.9; } } else if (now >= this.tick0) m.tryHit(i, { at: this.tick0, x: p.x, z: p.z, ax: (this.r() * 2 - 1) * this.L.edge, d: 0.5, p: m.n === 2 ? Math.min(0.1, this.L.sv[0]) : this.mix(this.L.sv), k: m.n === 2 || this.L.sv[1] < 0 ? 'kick' : this.r() < 0.65 ? 'serve' : 'sslice', run: 0 }, now, m.n === 2 ? this.L.u * 0.1 : 0.55 + this.L.u * 0.5); return; }
@@ -123,7 +125,7 @@ class Bot {
       if (now < this.wake) { step(p, p.x, p.z, dt, this.L.run); p.at = now; this.relay(); return; }
       const tau = toSim(now - h.at), v = judge(m.f, m.side(h.seat), h.serve, m.court); if (!this.go) { this.go = plan(m.f, tau, p, s, h.serve ? 1 : 0, this.L.run); if (this.go) this.at = this.go.t + (this.r() + this.r() - 1) * this.L.time * PLAY.tempo; }
       if (!this.go || (!v.in && v.near > 0.35 && m.f.net !== 2)) { step(p, p.x, p.z, dt); p.at = now; this.relay(); return; } tx = this.go.x; tz = this.go.z;
-      if (tau >= this.at && !this.dead) { const w = windowOf(m.f, p.x, p.z, s, h.serve ? 1 : 0); if (w && tau >= w.first) { const me = m.pos[1 - i]!, far = me.z * -s, r = this.r(), k: Shot = far < 6 ? (r < 0.45 ? 'lob' : 'top') : r < 0.07 && this.L.edge > 0.6 ? 'drop' : r < 0.25 ? 'slice' : r < 0.6 ? 'top' : 'flat', open = me.x * s > 0 ? -1 : 1, ax = (this.r() < 0.62 ? open : -open) * this.L.edge * (0.45 + 0.55 * this.r()); m.tryHit(i, { at: now, x: p.x, z: p.z, ax, d: 0.35 + this.r() * 0.6, p: this.mix(this.L.p), k, run: Math.min(1, Math.sqrt(p.vx * p.vx + p.vz * p.vz) / PLAY.run) }, now, this.L.u * 0.32 + this.L.wild * Math.min(m.seq > 0 ? m.rally : 0, 16)); return; } }
+      if (tau >= this.at && !this.dead) { const w = windowOf(m.f, p.x, p.z, s, h.serve ? 1 : 0); if (w && tau >= w.first) { const me = m.pos[1 - i]!, far = me.z * -s, r = this.r(), k: Shot = far < 6 ? (r < 0.45 ? 'lob' : 'top') : r < 0.07 && this.L.edge > 0.6 ? 'drop' : r < 0.25 ? 'slice' : r < 0.6 ? 'top' : 'flat', open = me.x * s > 0 ? -1 : 1, ax = (this.r() < 0.62 ? open : -open) * (this.soft ? Math.min(1, this.L.edge + this.L.punish * 0.5) * (0.75 + 0.25 * this.r()) : this.L.edge * (0.45 + 0.55 * this.r())); m.tryHit(i, { at: now, x: p.x, z: p.z, ax, d: 0.35 + this.r() * 0.6, p: Math.min(1, this.mix(this.L.p) + (this.soft ? this.L.punish : 0)), k, run: Math.min(1, Math.sqrt(p.vx * p.vx + p.vz * p.vz) / PLAY.run) }, now, this.L.u * 0.32 + this.L.wild * Math.min(m.seq > 0 ? m.rally : 0, 16)); return; } }
     }
     step(p, tx, tz, dt, this.L.run); p.at = now; this.relay();
   }
